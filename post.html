@@ -33,6 +33,15 @@
             border: none;
             display: block;
         }
+        .post-inline-img {
+            width: 100%;
+            max-height: 460px;
+            object-fit: cover;
+            border: 1px solid #e5e7eb;
+            margin: 18px 0;
+            display: block;
+            background: #f9fafb;
+        }
         .custom-scroll::-webkit-scrollbar { width: 6px; }
         .custom-scroll::-webkit-scrollbar-track { background: #f3f4f6; }
         .custom-scroll::-webkit-scrollbar-thumb { background: #9ca3af; border-radius: 3px; }
@@ -118,7 +127,7 @@
 
                 <div id="videoContainer" class="post-video-container hidden"></div>
 
-                <div id="postBody" class="text-base text-gray-800 leading-relaxed whitespace-pre-line"></div>
+                <div id="postBody" class="text-base text-gray-800 leading-relaxed space-y-4"></div>
 
                 <div id="docContainer" class="mt-7 pt-5 border-t border-gray-200 flex flex-wrap gap-3 hidden"></div>
                 <div id="sourceContainer" class="mt-4 hidden"></div>
@@ -185,6 +194,47 @@
         return true;
     }
 
+    function escapeHtml(str) {
+        return (str || '')
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+
+    function renderFormattedContent(rawContent, inlineImages) {
+        const imgs = Array.isArray(inlineImages) ? inlineImages : [];
+        const content = rawContent || '';
+
+        // Матнни [РАСМ-1], [РАСМ-2] маркерлари бўйича қисмларга бўламиз
+        const parts = content.split(/(\[РАСМ-\d+\])/g);
+        let html = '';
+
+        parts.forEach((part) => {
+            const match = part.match(/^\[РАСМ-(\d+)\]$/);
+            if (match) {
+                const index = parseInt(match[1], 10) - 1;
+                if (imgs[index]) {
+                    html += `<img src="${imgs[index]}" alt="Расм ${index + 1}" class="post-inline-img">`;
+                }
+            } else if (part.trim()) {
+                const safeText = escapeHtml(part.trim()).replace(/\n/g, '<br>');
+                html += `<p>${safeText}</p>`;
+            }
+        });
+
+        // Агар матнда маркер бўлмаса-ю, inlineImages мавжуд бўлса, охирига қўшиб чиқамиз
+        const hasMarker = /\[РАСМ-\d+\]/.test(content);
+        if (!hasMarker && imgs.length) {
+            imgs.forEach((src, i) => {
+                html += `<img src="${src}" alt="Расм ${i + 1}" class="post-inline-img">`;
+            });
+        }
+
+        return html;
+    }
+
     function renderMainNews(p) {
         currentPostData = p;
         const loader = document.getElementById('loader');
@@ -201,7 +251,7 @@
         mainPost.classList.remove('hidden');
 
         document.getElementById('postTitle').innerText = p.title || '';
-        document.getElementById('postBody').innerText = p.content || '';
+        document.getElementById('postBody').innerHTML = renderFormattedContent(p.content, p.inlineImages);
         document.getElementById('postCat').innerText = p.category || 'Янгилик';
         document.getElementById('postTime').innerText = p.time || 'Яқинда';
 
@@ -282,7 +332,7 @@
         filtered.forEach((id) => {
             const item = cachedAllData[id];
             const isCurrent = (id === selectedId);
-            const cleanText = (item.content || '').replace(/\s+/g, ' ').trim();
+            const cleanText = (item.content || '').replace(/\[РАСМ-\d+\]/g, '').replace(/\s+/g, ' ').trim();
             const shortText = cleanText.length > 95 ? cleanText.slice(0, 95) + '...' : (cleanText || 'Батафсил маълумотни очиб кўринг.');
 
             const cardLink = document.createElement('a');
@@ -316,7 +366,7 @@
 
     document.getElementById('copyShareBtn').onclick = async () => {
         if (!currentPostData) return;
-        const cleanText = (currentPostData.content || '').replace(/\s+/g, ' ').trim();
+        const cleanText = (currentPostData.content || '').replace(/\[РАСМ-\d+\]/g, '').replace(/\s+/g, ' ').trim();
         const shortDesc = cleanText.length > 160 ? cleanText.slice(0, 160) + '...' : cleanText;
         const shareText = `📌 ${currentPostData.title || ''}\n\n${shortDesc}\n\n🔗 Батафсил: ${window.location.href}`;
 
