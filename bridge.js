@@ -1,5 +1,5 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-import { getDatabase, ref, query, orderByChild, equalTo, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCO079n6tlKKTXi1LjtSB1t0ddsxDMQUW4",
@@ -11,45 +11,56 @@ const firebaseConfig = {
   appId: "1:183555008981:web:b38e59baef1d6861b6b55c"
 };
 
-const app = initializeApp(firebaseConfig);
+const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 const db = getDatabase(app);
 
-// Саҳифа номини аниқлаш
 const path = window.location.pathname;
-let pageName = path.split("/").pop().split(".")[0]; 
+let pageName = path.split("/").pop().split(".")[0];
 
-// Агар Гитҳабда линк муаммо бўлса ёки бўш бўлса, хавфсизлик учун текширув:
 if (!pageName || pageName === "index") {
-    pageName = "index"; 
+  pageName = "index";
 }
-
-// ДИҚҚАТ: Агар админ панелдан мақола юборганда категорияга "Табобат" деб ёзаётган бўлсангиз,
-// пастдаги кодни фаоллаштиринг (иккита чизиқни олиб ташланг):
-// if (pageName === "med") pageName = "Табобат";
 
 const container = document.getElementById('post-display-area');
 const sidebar = document.getElementById('sidebar-links');
 
-// Базадан филтрлаб олиш
-const postsRef = query(ref(db, 'all_posts'), orderByChild('category'), equalTo(pageName));
+// Фақат махсус #post-display-area ёки #sidebar-links блоклари бор саҳифалар учун ишлайди
+if (container || sidebar) {
+  onValue(ref(db, 'all_posts'), (snapshot) => {
+    if (container) container.innerHTML = '';
+    if (sidebar) sidebar.innerHTML = '';
 
-onValue(postsRef, (snapshot) => {
-  if (container) container.innerHTML = ''; 
-  if (sidebar) sidebar.innerHTML = '';
+    const data = snapshot.val();
+    if (!data || typeof data !== 'object') {
+      if (container) {
+        container.innerHTML = `<p style="text-align:center; color:#7f8c8d;">Ҳозирча мақолалар йўқ.</p>`;
+      }
+      return;
+    }
 
-  const data = snapshot.val();
-  if (data) {
-    const entries = Object.entries(data).reverse();
-    
+    const entries = Object.entries(data).reverse().filter(([, post]) => {
+      if (!post || typeof post !== 'object') return false;
+      if (pageName === "index" || pageName === "post") return true;
+      const cat = String(post.category || post.section || '').toLowerCase().trim();
+      return !cat || cat === pageName.toLowerCase() || cat.includes(pageName.toLowerCase());
+    });
+
+    if (!entries.length) {
+      if (container) {
+        container.innerHTML = `<p style="text-align:center; color:#7f8c8d;">"${pageName}" рукнида ҳозирча мақолалар йўқ.</p>`;
+      }
+      return;
+    }
+
     entries.forEach(([key, post]) => {
       if (container) {
         container.innerHTML += `
           <article class="post-card">
-            ${post.image ? `<img src="${post.image}" alt="img">` : ''}
+            ${post.image ? `<img src="${post.image}" alt="${post.title || ''}">` : ''}
             <div class="post-body">
-              <h2>${post.title}</h2>
+              <h2>${post.title || ''}</h2>
               <p style="font-size:13px; color:#888;">📅 ${post.time || ''}</p>
-              <p>${post.content}</p>
+              <p>${post.content || post.text || ''}</p>
               ${post.video ? `<div class="video-box">${post.video}</div>` : ''}
             </div>
           </article>
@@ -57,14 +68,8 @@ onValue(postsRef, (snapshot) => {
       }
 
       if (sidebar) {
-        sidebar.innerHTML += `<li><a href="#">➔ ${post.title}</a></li>`;
+        sidebar.innerHTML += `<li><a href="post.html?id=${encodeURIComponent(key)}">➔ ${post.title || ''}</a></li>`;
       }
     });
-  } else {
-    if (container) {
-        // Консолга чиқариб кўрамиз, база айнан қайси сўз билан қидиряпти
-        console.log("Қидирилган категория:", pageName);
-        container.innerHTML = `<p style="text-align:center; color:#7f8c8d;">"${pageName}" рукнида ҳозирча мақолалар йўқ.</p>`;
-    }
-  }
-});
+  });
+}

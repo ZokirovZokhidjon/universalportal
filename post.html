@@ -164,16 +164,18 @@
 </div>
 
 <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
     const firebaseConfig = {
         apiKey: "AIzaSyCO079n6tlKKTXi1LjtSB1t0ddsxDMQUW4",
+        authDomain: "universal-portal-108b7.firebaseapp.com",
         databaseURL: "https://universal-portal-108b7-default-rtdb.europe-west1.firebasedatabase.app",
-        projectId: "universal-portal-108b7"
+        projectId: "universal-portal-108b7",
+        storageBucket: "universal-portal-108b7.appspot.com"
     };
 
-    const app = initializeApp(firebaseConfig);
+    const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
     const urlParams = new URLSearchParams(window.location.search);
@@ -435,7 +437,6 @@
     onValue(ref(db, 'all_posts'), (snapshot) => {
         const countBadge = document.getElementById('sidebarCount');
         const allData = snapshot.val();
-        console.log("post.html all_posts:", allData, "selectedId:", selectedId);
         cachedAllData = allData;
 
         if (!allData) {
@@ -466,5 +467,6 @@
         renderSidebarList();
     });
 </script>
+<script type="module" src="bridge.js"></script>
 </body>
 </html>

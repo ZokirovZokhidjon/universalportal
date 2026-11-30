@@ -303,58 +303,11 @@
     }
 </script>
 
-<div id="ad-slot-1"></div>
-
-<script async src="https://cdn.jsdelivr.net/npm/prebid.js@latest/dist/not-for-prod/prebid.js"></script>
-<script>
-  var pbjs = pbjs || {};
-  pbjs.que = pbjs.que || [];
-
-  pbjs.que.push(function () {
-    try {
-      pbjs.addAdUnits([{
-        code: 'ad-slot-1',
-        mediaTypes: {
-          banner: {
-            sizes: [[300, 250], [728, 90]]
-          }
-        },
-        bids: [{
-          bidder: 'yandex',
-          params: {
-            placementId: 'R-A-20533409-1',
-            cur: 'USD'
-          }
-        }]
-      }]);
-
-      pbjs.requestBids({
-        bidsBackHandler: function () {
-          try {
-            var highestBids = pbjs.getHighestCpmBids('ad-slot-1');
-            if (highestBids.length > 0) {
-              var iframe = document.createElement('iframe');
-              iframe.frameBorder = '0';
-              iframe.scrolling = 'no';
-              iframe.width = highestBids[0].width || 300;
-              iframe.height = highestBids[0].height || 250;
-              var container = document.getElementById('ad-slot-1');
-              container.innerHTML = '';
-              container.appendChild(iframe);
-              pbjs.renderAd(iframe.contentWindow.document, highestBids[0].adId);
-            }
-          } catch (err) {}
-        }
-      });
-    } catch (err) {}
-  });
-</script>
-
 <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 
 <!-- FIREBASE ВА МАЪЛУМОТЛАР СКРИПТИ -->
 <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getDatabase, ref, onValue, update, increment } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
     const firebaseConfig = {
@@ -365,14 +318,12 @@
         storageBucket: "universal-portal-108b7.appspot.com"
     };
 
-    const app = initializeApp(firebaseConfig);
+    const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
     let allPosts = {};
     let searchTerm = '';
 
-    // Мақола, кино ёки клип эканини аниқлаш
-    // Агар кино/клип экани аниқ бўлмаса, мақола/янгилик ('news') деб олади
     function getItemType(p) {
         if (!p || typeof p !== 'object') return 'news';
         const t = String(p.type || '').toLowerCase().trim();
@@ -386,7 +337,6 @@
         return 'news';
     }
 
-    // Пост санаси ёки калити бўйича янгисини тепага чиқариш
     function sortEntriesNewestFirst(obj) {
         return Object.entries(obj || {}).sort((a, b) => {
             const [keyA, valA] = a;
@@ -485,10 +435,8 @@
         renderNews();
     };
 
-    // Асосий тугун: all_posts
     onValue(ref(db, 'all_posts'), (snapshot) => {
         const val = snapshot.val();
-        console.log("Firebase all_posts:", val);
         allPosts = val && typeof val === 'object' ? val : {};
         renderNews();
         renderSidebarCinema();
@@ -535,7 +483,7 @@
             count++;
 
             const media = imageUrl
-                ? `<img src="${imageUrl}" alt="${title}" class="w-full h-44 object-cover bg-gray-200" onerror="this.style.display='none'">`
+                ? `<img src="${imageUrl}" alt="${title}" class="w-full h-44 object-cover bg-gray-200" onerror="this.replaceWith(Object.assign(document.createElement('div'), {className:'w-full h-36 bg-gray-200 flex items-center justify-center text-gray-400', innerHTML:'<i class=\\'fas fa-newspaper text-3xl\\'></i>'}))">`
                 : p.video
                     ? `<div class="video-container">${p.video}</div>`
                     : `<div class="w-full h-36 bg-gray-200 flex items-center justify-center text-gray-400"><i class="fas fa-newspaper text-3xl"></i></div>`;
@@ -586,7 +534,7 @@
                 <a href="cinema.html?id=${encodeURIComponent(m.id)}" class="flex items-start gap-3 pb-3 border-b border-gray-200 last:border-b-0 last:pb-0 group">
                     <div class="w-16 h-12 bg-gray-200 shrink-0 overflow-hidden flex items-center justify-center">
                         ${img
-                            ? `<img src="${img}" alt="${m.title || ''}" class="w-full h-full object-cover">`
+                            ? `<img src="${img}" alt="${m.title || ''}" class="w-full h-full object-cover" onerror="this.style.display='none'">`
                             : `<i class="fas fa-film text-purple-700"></i>`
                         }
                     </div>
