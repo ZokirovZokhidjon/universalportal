@@ -182,8 +182,41 @@
     let cachedNewsKeys = [];
     let cachedAllData = null;
 
+    function getPostTitle(item) {
+        return item?.title || item?.name || item?.heading || 'Сарлавҳасиз';
+    }
+
+    function getPostContent(item) {
+        return item?.content ?? item?.text ?? item?.description ?? item?.desc ?? item?.body ?? '';
+    }
+
+    function getPostImage(item) {
+        return item?.image || item?.img || item?.photo || item?.cover || '';
+    }
+
+    function getInlineImagesArray(inlineImages) {
+        if (!inlineImages) return [];
+        if (Array.isArray(inlineImages)) return inlineImages.filter(Boolean);
+        if (typeof inlineImages === 'object') {
+            return Object.keys(inlineImages)
+                .sort((a, b) => Number(a) - Number(b))
+                .map((k) => inlineImages[k])
+                .filter(Boolean);
+        }
+        return [];
+    }
+
+    function normalizeExternalUrl(url) {
+        const clean = String(url || '').trim();
+        if (!clean) return '';
+        if (/^https?:\/\//i.test(clean) || clean.startsWith('data:') || clean.startsWith('blob:')) {
+            return clean;
+        }
+        return 'https://' + clean.replace(/^\/+/, '');
+    }
+
     function isNewsItem(item) {
-        if (!item) return false;
+        if (!item || typeof item !== 'object') return false;
         const raw = `${item.type || ''} ${item.category || ''} ${item.section || ''}`.toLowerCase();
         if (raw.includes('кино') || raw.includes('фильм') || raw.includes('cinema') || raw.includes('movie')) {
             return false;
@@ -195,7 +228,7 @@
     }
 
     function escapeHtml(str) {
-        return (str || '')
+        return String(str || '')
             .replace(/&/g, "&amp;")
             .replace(/</g, "&lt;")
             .replace(/>/g, "&gt;")
@@ -204,10 +237,9 @@
     }
 
     function renderFormattedContent(rawContent, inlineImages) {
-        const imgs = Array.isArray(inlineImages) ? inlineImages : [];
-        const content = rawContent || '';
+        const imgs = getInlineImagesArray(inlineImages);
+        const content = String(rawContent || '');
 
-        // Матнни [РАСМ-1], [РАСМ-2] маркерлари бўйича қисмларга бўламиз
         const parts = content.split(/(\[РАСМ-\d+\])/g);
         let html = '';
 
@@ -216,7 +248,8 @@
             if (match) {
                 const index = parseInt(match[1], 10) - 1;
                 if (imgs[index]) {
-                    html += `<img src="${imgs[index]}" alt="Расм ${index + 1}" class="post-inline-img">`;
+                    const safeSrc = escapeHtml(imgs[index]);
+                    html += `<img src="${safeSrc}" alt="Расм ${index + 1}" class="post-inline-img" onerror="this.style.display='none'">`;
                 }
             } else if (part.trim()) {
                 const safeText = escapeHtml(part.trim()).replace(/\n/g, '<br>');
@@ -224,15 +257,15 @@
             }
         });
 
-        // Агар матнда маркер бўлмаса-ю, inlineImages мавжуд бўлса, охирига қўшиб чиқамиз
         const hasMarker = /\[РАСМ-\d+\]/.test(content);
         if (!hasMarker && imgs.length) {
             imgs.forEach((src, i) => {
-                html += `<img src="${src}" alt="Расм ${i + 1}" class="post-inline-img">`;
+                const safeSrc = escapeHtml(src);
+                html += `<img src="${safeSrc}" alt="Расм ${i + 1}" class="post-inline-img" onerror="this.style.display='none'">`;
             });
         }
 
-        return html;
+        return html || '<p class="text-gray-500 italic">Мақола матни киритилмаган.</p>';
     }
 
     function renderMainNews(p) {
@@ -250,38 +283,52 @@
         loader.classList.add('hidden');
         mainPost.classList.remove('hidden');
 
-        document.getElementById('postTitle').innerText = p.title || '';
-        document.getElementById('postBody').innerHTML = renderFormattedContent(p.content, p.inlineImages);
-        document.getElementById('postCat').innerText = p.category || 'Янгилик';
-        document.getElementById('postTime').innerText = p.time || 'Яқинда';
+        const title = getPostTitle(p);
+        const content = getPostContent(p);
+        const mainImgUrl = getPostImage(p);
+
+        document.getElementById('postTitle').innerText = title;
+        document.getElementById('postBody').innerHTML = renderFormattedContent(content, p.inlineImages);
+        document.getElementById('postCat').innerText = p.category || p.section || 'Янгилик';
+        document.getElementById('postTime').innerText = p.time || p.date || 'Яқинда';
 
         const img = document.getElementById('postImg');
-        if (p.image) {
-            img.src = p.image;
+        if (mainImgUrl) {
+            img.src = mainImgUrl;
             img.classList.remove('hidden');
+            img.onerror = () => img.classList.add('hidden');
         } else {
+            img.removeAttribute('src');
             img.classList.add('hidden');
         }
 
         const videoDiv = document.getElementById('videoContainer');
-        if (p.video) {
-            videoDiv.innerHTML = p.video;
+        if (p.video && typeof p.video === 'string' && p.video.trim()) {
+            const rawVid = p.video.trim();
+            if (rawVid.includes('<iframe') || rawVid.includes('<video')) {
+                videoDiv.innerHTML = rawVid;
+            } else {
+                const safeVidUrl = escapeHtml(normalizeExternalUrl(rawVid));
+                videoDiv.innerHTML = `<video src="${safeVidUrl}" controls></video>`;
+            }
             videoDiv.classList.remove('hidden');
         } else {
+            videoDiv.innerHTML = '';
             videoDiv.classList.add('hidden');
         }
 
         const docContainer = document.getElementById('docContainer');
         if (p.document && p.document.data && p.document.name) {
             docContainer.innerHTML = `
-                <a href="${p.document.data}" download="${p.document.name}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold uppercase tracking-wider transition">
-                    <i class="fas fa-download"></i> Ҳужжатни юклаб олиш (${p.document.name})
+                <a href="${escapeHtml(p.document.data)}" download="${escapeHtml(p.document.name)}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold uppercase tracking-wider transition">
+                    <i class="fas fa-download"></i> Ҳужжатни юклаб олиш (${escapeHtml(p.document.name)})
                 </a>
             `;
             docContainer.classList.remove('hidden');
         } else if (p.docUrl) {
+            const safeDocUrl = escapeHtml(normalizeExternalUrl(p.docUrl));
             docContainer.innerHTML = `
-                <a href="${p.docUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#222222] hover:bg-purple-700 text-white text-xs font-bold uppercase tracking-wider transition">
+                <a href="${safeDocUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#222222] hover:bg-purple-700 text-white text-xs font-bold uppercase tracking-wider transition">
                     <i class="fas fa-external-link-alt"></i> Ҳужжатни очиш
                 </a>
             `;
@@ -293,8 +340,9 @@
 
         const sourceContainer = document.getElementById('sourceContainer');
         if (p.source) {
+            const safeSourceUrl = escapeHtml(normalizeExternalUrl(p.source));
             sourceContainer.innerHTML = `
-                <a href="${p.source}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-semibold text-purple-700 hover:underline">
+                <a href="${safeSourceUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-semibold text-purple-700 hover:underline">
                     <i class="fas fa-link"></i> Манбага ўтиш
                 </a>
             `;
@@ -304,7 +352,7 @@
             sourceContainer.classList.add('hidden');
         }
 
-        document.title = (p.title || 'Янгилик') + ' - Universal Portal';
+        document.title = title + ' - Universal Portal';
     }
 
     window.renderSidebarList = function() {
@@ -320,8 +368,8 @@
         const filtered = cachedNewsKeys.filter((id) => {
             const item = cachedAllData[id];
             if (!query) return true;
-            return (item.title || '').toLowerCase().includes(query) ||
-                   (item.category || '').toLowerCase().includes(query);
+            return getPostTitle(item).toLowerCase().includes(query) ||
+                   String(item.category || '').toLowerCase().includes(query);
         });
 
         if (!filtered.length) {
@@ -332,11 +380,13 @@
         filtered.forEach((id) => {
             const item = cachedAllData[id];
             const isCurrent = (id === selectedId);
-            const cleanText = (item.content || '').replace(/\[РАСМ-\d+\]/g, '').replace(/\s+/g, ' ').trim();
+            const title = getPostTitle(item);
+            const rawText = getPostContent(item);
+            const cleanText = String(rawText).replace(/\[РАСМ-\d+\]/g, '').replace(/\s+/g, ' ').trim();
             const shortText = cleanText.length > 95 ? cleanText.slice(0, 95) + '...' : (cleanText || 'Батафсил маълумотни очиб кўринг.');
 
             const cardLink = document.createElement('a');
-            cardLink.href = `post.html?id=${id}`;
+            cardLink.href = `post.html?id=${encodeURIComponent(id)}`;
             cardLink.className = `block p-3 border transition group ${
                 isCurrent
                     ? 'bg-white border-purple-700 shadow-sm'
@@ -348,15 +398,15 @@
                     <span class="text-[10px] font-bold uppercase px-2 py-0.5 ${
                         isCurrent ? 'bg-purple-700 text-white' : 'bg-gray-200 text-gray-700'
                     }">
-                        ${item.category || 'Янгилик'}
+                        ${escapeHtml(item.category || 'Янгилик')}
                     </span>
-                    <span class="text-[10px] text-gray-400">${item.time || ''}</span>
+                    <span class="text-[10px] text-gray-400">${escapeHtml(item.time || '')}</span>
                 </div>
                 <h3 class="text-xs font-bold text-gray-900 group-hover:text-purple-700 transition line-clamp-2 mb-1">
-                    ${isCurrent ? '<i class="fas fa-caret-right text-purple-700 mr-1"></i>' : ''}${item.title || 'Сарлавҳасиз'}
+                    ${isCurrent ? '<i class="fas fa-caret-right text-purple-700 mr-1"></i>' : ''}${escapeHtml(title)}
                 </h3>
                 <p class="text-[11px] text-gray-500 line-clamp-2 leading-relaxed">
-                    ${shortText}
+                    ${escapeHtml(shortText)}
                 </p>
             `;
 
@@ -366,9 +416,10 @@
 
     document.getElementById('copyShareBtn').onclick = async () => {
         if (!currentPostData) return;
-        const cleanText = (currentPostData.content || '').replace(/\[РАСМ-\d+\]/g, '').replace(/\s+/g, ' ').trim();
+        const title = getPostTitle(currentPostData);
+        const cleanText = String(getPostContent(currentPostData)).replace(/\[РАСМ-\d+\]/g, '').replace(/\s+/g, ' ').trim();
         const shortDesc = cleanText.length > 160 ? cleanText.slice(0, 160) + '...' : cleanText;
-        const shareText = `📌 ${currentPostData.title || ''}\n\n${shortDesc}\n\n🔗 Батафсил: ${window.location.href}`;
+        const shareText = `📌 ${title}\n\n${shortDesc}\n\n🔗 Батафсил: ${window.location.href}`;
 
         try {
             await navigator.clipboard.writeText(shareText);
@@ -384,6 +435,7 @@
     onValue(ref(db, 'all_posts'), (snapshot) => {
         const countBadge = document.getElementById('sidebarCount');
         const allData = snapshot.val();
+        console.log("post.html all_posts:", allData, "selectedId:", selectedId);
         cachedAllData = allData;
 
         if (!allData) {
