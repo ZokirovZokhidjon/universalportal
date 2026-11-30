@@ -567,6 +567,722 @@
         document.getElementById('docBadge').classList.add('hidden');
         document.getElementById('docStatus').classList.add('hidden');
     };
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Universal Portal Admin</title>
+    
+    <!-- Tailwind CSS & FontAwesome -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        .metallic-text {
+            background: linear-gradient(180deg, #ffffff 0%, #94a3b8 50%, #475569 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.7);
+        }
+        .glow-box {
+            box-shadow: 0 0 50px -10px rgba(56, 189, 248, 0.15);
+        }
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #090d16;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 10px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: #38bdf8;
+        }
+    </style>
+</head>
+<body class="bg-black text-slate-100 font-sans min-h-screen flex flex-col justify-between selection:bg-sky-500 selection:text-black">
+
+<!-- 1. КИРИШ ҚИСМИ -->
+<div id="login-section" class="fixed inset-0 z-50 flex items-center justify-center bg-black/95 backdrop-blur-md px-4">
+    <div class="login-card w-full max-w-md bg-slate-900/90 border-2 border-slate-800 rounded-3xl p-8 sm:p-10 glow-box text-center relative overflow-hidden">
+        
+        <div class="absolute -top-12 -left-12 w-32 h-32 bg-sky-500/10 rounded-full blur-2xl"></div>
+        <div class="absolute -bottom-12 -right-12 w-32 h-32 bg-blue-600/10 rounded-full blur-2xl"></div>
+
+        <div class="relative z-10">
+            <div class="w-20 h-20 mx-auto mb-6 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-center shadow-inner group">
+                <i class="fas fa-user-shield text-4xl text-sky-400 group-hover:scale-110 transition duration-300"></i>
+            </div>
+            
+            <h2 class="text-2xl font-black uppercase tracking-wider metallic-text mb-1">Админ Панел</h2>
+            <p class="text-xs text-slate-500 uppercase tracking-widest mb-8">Universal Portal Control System</p>
+
+            <form id="loginForm" class="space-y-4 text-left">
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-1 ml-1 uppercase">Email Манзил</label>
+                    <div class="relative">
+                        <i class="fas fa-envelope absolute left-4 top-3.5 text-slate-500 text-sm"></i>
+                        <input type="email" id="email" required placeholder="admin@portal.uz" class="w-full bg-slate-950 border border-slate-800 rounded-xl py-3 pl-11 pr-4 text-sm text-slate-200 outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-1 ml-1 uppercase">Парол</label>
+                    <div class="relative">
+                        <i class="fas fa-lock absolute left-4 top-3.5 text-slate-500 text-sm"></i>
+                        <input type="password" id="pass" required placeholder="••••••••" class="w-full bg-slate-950 border border-slate-800 rounded-xl py-3 pl-11 pr-4 text-sm text-slate-200 outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition">
+                    </div>
+                </div>
+
+                <button type="submit" id="loginBtn" class="w-full py-3.5 mt-2 bg-gradient-to-r from-sky-600 to-blue-700 hover:from-sky-500 hover:to-blue-600 text-white font-black text-xs uppercase tracking-widest rounded-xl shadow-lg shadow-sky-600/30 hover:shadow-sky-500/50 transition duration-300 flex items-center justify-center gap-2">
+                    <i class="fas fa-sign-in-alt"></i> Тизимга Кириш
+                </button>
+            </form>
+
+            <div class="mt-8 pt-6 border-t border-slate-800/80">
+                <a href="index.html" class="inline-flex items-center gap-2 text-xs font-semibold text-slate-400 hover:text-sky-400 transition">
+                    <i class="fas fa-arrow-left"></i> Асосий саҳифага қайтиш
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 2. АСОСИЙ АДМИН DASHBOARD -->
+<div id="admin-content" class="hidden max-w-7xl w-full mx-auto px-4 py-8">
+    
+    <!-- HEADER BAR -->
+    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 mb-8 flex flex-col sm:flex-row justify-between items-center gap-4 shadow-2xl">
+        <div class="text-center sm:text-left">
+            <h2 class="text-2xl sm:text-3xl font-black metallic-text uppercase tracking-tight">Dashboard</h2>
+            <p class="text-xs text-sky-400 font-semibold mt-1">
+                <i class="fas fa-user-circle mr-1"></i> Хуш келибсиз, Зоҳиджон Носирович
+            </p>
+        </div>
+        <div class="flex flex-wrap justify-center gap-2 sm:gap-3">
+            <a href="post.html" target="_blank" class="px-3.5 py-2.5 bg-slate-800 hover:bg-sky-600/30 border border-slate-700 text-sky-400 text-xs font-bold rounded-xl transition flex items-center gap-1.5">
+                <i class="fas fa-newspaper"></i> Янгиликлар
+            </a>
+            <a href="cinema.html" target="_blank" class="px-3.5 py-2.5 bg-slate-800 hover:bg-amber-600/30 border border-slate-700 text-amber-400 text-xs font-bold rounded-xl transition flex items-center gap-1.5">
+                <i class="fas fa-film"></i> Кинотеатр
+            </a>
+            <a href="klip.html" target="_blank" class="px-3.5 py-2.5 bg-slate-800 hover:bg-pink-600/30 border border-slate-700 text-pink-400 text-xs font-bold rounded-xl transition flex items-center gap-1.5">
+                <i class="fas fa-music"></i> Клиплар
+            </a>
+            <a href="gallery.html" target="_blank" class="px-3.5 py-2.5 bg-slate-800 hover:bg-emerald-600/30 border border-slate-700 text-emerald-400 text-xs font-bold rounded-xl transition flex items-center gap-1.5">
+                <i class="fas fa-camera"></i> Галерея
+            </a>
+            <button onclick="location.reload()" class="px-3.5 py-2.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-bold rounded-xl transition flex items-center gap-1.5">
+                <i class="fas fa-sync"></i> Янгилаш
+            </button>
+            <button id="logoutBtn" class="px-3.5 py-2.5 bg-rose-600/20 hover:bg-rose-600 border border-rose-500/40 text-rose-300 hover:text-white text-xs font-bold rounded-xl transition flex items-center gap-1.5">
+                <i class="fas fa-sign-out-alt"></i> Чиқиш
+            </button>
+        </div>
+    </div>
+
+    <!-- СТАТИСТИКА БЛОКИ -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 flex items-center gap-5 shadow-xl">
+            <div class="w-14 h-14 rounded-2xl bg-sky-500/10 border border-sky-500/30 flex items-center justify-center text-sky-400 text-2xl flex-shrink-0">
+                <i class="fas fa-eye"></i>
+            </div>
+            <div>
+                <h3 id="todayViews" class="text-3xl font-black text-slate-100">0</h3>
+                <p class="text-xs text-slate-400 font-medium uppercase tracking-wider mt-1">Бугунги кўришлар</p>
+            </div>
+        </div>
+
+        <div class="lg:col-span-2 bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl flex flex-col justify-between">
+            <div class="flex items-center gap-3 mb-3">
+                <i class="fas fa-globe-americas text-emerald-400 text-lg"></i>
+                <p class="text-xs font-bold text-slate-300 uppercase tracking-wider">Давлатлар бўйича ташрифлар:</p>
+            </div>
+            <div id="countryStatsContainer" class="flex flex-wrap gap-2">
+                <span class="text-xs text-slate-500">Юкланмоқда...</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- АСОСИЙ ИШНИ БОШҚАРИШ СЕТКАСИ -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- ЧАП ТОМОН -->
+        <div class="lg:col-span-7 space-y-8">
+            <!-- 1-БЛОК: МАҚОЛА, ФИЛЬМ ВА КЛИП БОШҚАРУВИ -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-2xl relative">
+                <h3 class="text-base font-extrabold text-slate-200 uppercase tracking-wider mb-6 pb-3 border-b border-slate-800 flex items-center gap-2">
+                    <i class="fas fa-pen-fancy text-sky-400"></i> Мақола, Фильм ва Клип бошқаруви
+                </h3>
+
+                <input type="hidden" id="postId">
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 mb-1">Категория (Қайси саҳифага тушишини белгилайди)</label>
+                        <select id="cat" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 outline-none focus:border-sky-500">
+                            <option value="Янгиликлар">📰 Янгиликлар (post.html)</option>
+                            <option value="Кинотеатр">🎬 Кинотеатр — Фильмлар (cinema.html)</option>
+                            <option value="Клиплар">🎵 Мусиқий клиплар (klip.html)</option>
+                            <option value="Табобат">🌿 Табобат (post.html)</option>
+                            <option value="Ҳикоялар">📖 Ҳикоялар (post.html)</option>
+                            <option value="Хангомалар">😄 Хангомалар (post.html)</option>
+                            <option value="Кулинария">🍽️ Кулинария (post.html)</option>
+                            <option value="Шеърият">✍️ Шеърият (post.html)</option>
+                            <option value="Фойдали маслахат">💡 Фойдали маслахатлар (post.html)</option>
+                        </select>
+                        <p id="targetPageHint" class="text-[11px] text-sky-400 mt-1.5 ml-1">
+                            Сақланганда <strong>post.html</strong> (Янгиликлар) саҳифасида кўринади.
+                        </p>
+                    </div>
+
+                    <div>
+                        <input type="text" id="title" placeholder="Мақола, фильм ёки клип сарлавҳаси" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 outline-none focus:border-sky-500">
+                    </div>
+
+                    <div>
+                        <input type="text" id="sourceUrl" placeholder="Манба ҳаволаси (URL)" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 outline-none focus:border-sky-500">
+                    </div>
+
+                    <!-- КОМПЬЮТЕРДАН АСОСИЙ РАСМ ЮКЛАШ -->
+                    <div class="bg-slate-950/60 border-2 border-dashed border-slate-800 hover:border-sky-500/50 transition rounded-xl p-4 text-center space-y-2">
+                        <label id="imgUploadLabel" class="block text-xs font-bold text-sky-400 uppercase">
+                            <i class="fas fa-image mr-1"></i> Компьютердан асосий расм юклаш (JPG, PNG, WEBP)
+                        </label>
+                        <input type="file" id="postFile" accept="image/*" class="text-xs text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-sky-600/20 file:text-sky-400 hover:file:bg-sky-600/30 cursor-pointer">
+                        <div id="postStatus" class="hidden text-xs text-sky-400 font-bold pt-1">Юкланмоқда...</div>
+                        <div id="imgPreviewBox" class="hidden pt-2">
+                            <img id="imgPreview" src="" alt="Preview" class="max-h-36 mx-auto rounded-lg border border-slate-700 object-cover">
+                        </div>
+                    </div>
+
+                    <div>
+                        <input type="text" id="img" placeholder="Асосий расм / Постер URL манзили (автоматик тўлади ёки қўлда киритинг)" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 outline-none focus:border-sky-500">
+                    </div>
+
+                    <!-- МАТН ОРАСИГА АВТОМАТИК ЖОЙЛАШ УЧУН БИР НЕЧТА РАСМ ЮКЛАШ -->
+                    <div class="bg-slate-950/60 border-2 border-dashed border-sky-800/60 hover:border-sky-500/60 transition rounded-xl p-4 space-y-2.5">
+                        <div class="text-center">
+                            <label class="block text-xs font-bold text-sky-300 uppercase">
+                                <i class="fas fa-images mr-1"></i> Матн орасига қўйиш учун расмлар (бир нечтасини танлаш мумкин)
+                            </label>
+                            <p class="text-[11px] text-slate-500 mt-0.5">
+                                Танланган расмлар сиқилади ва мақола абзацлари орасига <span class="text-sky-400">[РАСМ-1]</span>, <span class="text-sky-400">[РАСМ-2]</span> кўринишида автоматик жойлаштирилади.
+                            </p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-center gap-2">
+                            <input type="file" id="inlinePostFiles" accept="image/*" multiple class="text-xs text-slate-400 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-sky-600/20 file:text-sky-300 hover:file:bg-sky-600/30 cursor-pointer">
+                            <button type="button" id="reinsertInlineBtn" class="hidden px-3 py-2 bg-slate-800 hover:bg-sky-600/30 border border-slate-700 text-sky-300 text-[11px] font-bold rounded-xl transition">
+                                <i class="fas fa-sync-alt mr-1"></i> Матнга қайта тақсимлаш
+                            </button>
+                        </div>
+
+                        <div id="inlineStatus" class="hidden text-center text-xs text-sky-400 font-bold"></div>
+                        <div id="inlineGalleryPreview" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-1"></div>
+                    </div>
+
+                    <!-- ҲУЖЖАТЛАР ЮКЛАШ -->
+                    <div class="bg-slate-950/60 border-2 border-dashed border-emerald-800/60 hover:border-emerald-500/50 transition rounded-xl p-4 text-center space-y-2">
+                        <label class="block text-xs font-bold text-emerald-400 uppercase">
+                            <i class="fas fa-file-alt mr-1"></i> Ҳужжат юклаш (Word, Excel, PDF, PPT, PPTX)
+                        </label>
+                        <p class="text-[11px] text-slate-500">Қўллаб-қувватланади: .doc, .docx, .xls, .xlsx, .pdf, .ppt, .pptx (5 МБ гача)</p>
+                        <input type="file" id="docFile" accept=".doc,.docx,.xls,.xlsx,.pdf,.ppt,.pptx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/pdf,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation" class="text-xs text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-600/20 file:text-emerald-400 hover:file:bg-emerald-600/30 cursor-pointer">
+                        
+                        <div id="docStatus" class="hidden text-xs text-emerald-400 font-bold pt-1"></div>
+                        
+                        <div id="docBadge" class="hidden mt-2 p-2.5 bg-slate-900 border border-emerald-500/40 rounded-lg flex items-center justify-between text-left">
+                            <div class="flex items-center gap-2 overflow-hidden">
+                                <i id="docIcon" class="fas fa-file text-emerald-400 text-lg"></i>
+                                <div class="truncate">
+                                    <p id="docNameDisplay" class="text-xs font-bold text-slate-200 truncate"></p>
+                                    <p id="docSizeDisplay" class="text-[10px] text-slate-400"></p>
+                                </div>
+                            </div>
+                            <button type="button" id="clearDocBtn" class="text-rose-400 hover:text-rose-300 text-xs px-2 py-1">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <input type="text" id="docUrl" placeholder="Ёки тайёр ҳужжат URL манзили (Google Drive / Telegram)" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 outline-none focus:border-emerald-500">
+                    </div>
+
+                    <div>
+                        <textarea id="videoIframe" rows="2" placeholder="Видео Iframe коди (YouTube / Mover / VK embed ёки тўғридан-тўғри .mp4 ҳавола)" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 outline-none focus:border-sky-500"></textarea>
+                    </div>
+
+                    <div>
+                        <textarea id="txt" rows="8" placeholder="Мақола матни ёки фильм/клип тавсифи... (Абзацлар орасига расмлар [РАСМ-1], [РАСМ-2] кўринишида автоматик қўйилади)" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 outline-none focus:border-sky-500 leading-relaxed"></textarea>
+                    </div>
+
+                    <div class="flex gap-3 pt-2">
+                        <button id="pubBtn" type="button" class="flex-1 py-3 bg-gradient-to-r from-sky-600 to-blue-700 hover:from-sky-500 hover:to-blue-600 text-white font-black text-xs uppercase tracking-wider rounded-xl shadow-lg transition flex items-center justify-center gap-2">
+                            <i class="fas fa-paper-plane"></i> <span id="btnText">НАШР ҚИЛИШ</span>
+                        </button>
+                        <button id="cancelEdit" type="button" class="hidden px-5 py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold rounded-xl transition">
+                            Бекор қилиш
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2-БЛОК: ГАЛЕРЕЯ БОШҚАРУВИ (gallery.html УЧУН) -->
+            <div class="bg-slate-900/90 border border-emerald-500/30 rounded-2xl p-6 shadow-2xl relative">
+                <div class="flex items-center justify-between mb-6 pb-3 border-b border-slate-800">
+                    <h3 class="text-base font-extrabold text-slate-200 uppercase tracking-wider flex items-center gap-2">
+                        <i class="fas fa-camera-retro text-emerald-400"></i> Галереяга расм ва матн қўшиш
+                    </h3>
+                    <a href="gallery.html" target="_blank" class="text-[11px] font-bold text-emerald-400 hover:underline">
+                        gallery.html ни очиш <i class="fas fa-external-link-alt ml-1"></i>
+                    </a>
+                </div>
+
+                <input type="hidden" id="galleryId">
+
+                <div class="space-y-4">
+                    <div class="bg-slate-950/60 border-2 border-dashed border-emerald-800/60 hover:border-emerald-500/60 transition rounded-xl p-4 text-center space-y-2">
+                        <label class="block text-xs font-bold text-emerald-400 uppercase">
+                            <i class="fas fa-cloud-upload-alt mr-1"></i> Галерея учун расм танланг (JPG, PNG, WEBP)
+                        </label>
+                        <input type="file" id="galFile" accept="image/*" class="text-xs text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-600/20 file:text-emerald-400 hover:file:bg-emerald-600/30 cursor-pointer">
+                        <div id="galStatus" class="hidden text-xs text-emerald-400 font-bold pt-1"></div>
+                        <div id="galPreviewBox" class="hidden pt-2">
+                            <img id="galPreview" src="" alt="Gallery Preview" class="max-h-44 mx-auto rounded-lg border border-slate-700 object-cover">
+                        </div>
+                    </div>
+
+                    <div>
+                        <input type="text" id="galImgUrl" placeholder="Расм URL манзили (компьютердан юкланса автоматик тўлади ёки ҳавола қўйинг)" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 outline-none focus:border-emerald-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 mb-1">Расмга матн / изоҳ ёзинг</label>
+                        <textarea id="galCaption" rows="3" placeholder="Масалан: Наманган шаҳри, Гуллар фестивали манзараси..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 outline-none focus:border-emerald-500"></textarea>
+                    </div>
+
+                    <div class="flex gap-3 pt-1">
+                        <button id="saveGalBtn" type="button" class="flex-1 py-3 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white font-black text-xs uppercase tracking-wider rounded-xl shadow-lg transition flex items-center justify-center gap-2">
+                            <i class="fas fa-plus-circle"></i> <span id="galBtnText">ГАЛЕРЕЯГА ҚЎШИШ</span>
+                        </button>
+                        <button id="cancelGalEdit" type="button" class="hidden px-5 py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold rounded-xl transition">
+                            Бекор қилиш
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ЎНГ ТОМОН -->
+        <div class="lg:col-span-5 space-y-8">
+            <!-- 1. СЎНГГИ ЁЗУВЛАР -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-2xl flex flex-col h-[520px]">
+                <div class="flex items-center justify-between gap-2 mb-3 pb-3 border-b border-slate-800">
+                    <h3 class="text-base font-extrabold text-slate-200 uppercase tracking-wider flex items-center gap-2">
+                        <i class="fas fa-list text-sky-400"></i> Сўнгги ёзувлар
+                    </h3>
+                    <select id="adminFilter" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-[11px] text-slate-300 outline-none focus:border-sky-500">
+                        <option value="all">Барчаси</option>
+                        <option value="news">Янгиликлар</option>
+                        <option value="cinema">Кинотеатр</option>
+                        <option value="klip">Клиплар</option>
+                    </select>
+                </div>
+                <div id="postsContainer" class="custom-scroll flex-1 overflow-y-auto space-y-3 pr-1">
+                    <p class="text-center text-xs text-slate-500 py-8">Юкланмоқда...</p>
+                </div>
+            </div>
+
+            <!-- 2. ГАЛЕРЕЯ РАСМЛАРИ РЎЙХАТИ -->
+            <div class="bg-slate-900/90 border border-emerald-500/30 rounded-2xl p-6 shadow-2xl flex flex-col h-[460px]">
+                <div class="flex items-center justify-between gap-2 mb-3 pb-3 border-b border-slate-800">
+                    <h3 class="text-base font-extrabold text-slate-200 uppercase tracking-wider flex items-center gap-2">
+                        <i class="fas fa-images text-emerald-400"></i> Галерея расмлари
+                    </h3>
+                    <span id="galCountBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">0</span>
+                </div>
+                <div id="galleryListContainer" class="custom-scroll flex-1 overflow-y-auto space-y-3 pr-1">
+                    <p class="text-center text-xs text-slate-500 py-8">Юкланмоқда...</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- FIREBASE ВА МАНТИҚ СКРИПТИ -->
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getDatabase, ref, onValue, push, update, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyCO079n6tlKKTXi1LjtSB1t0ddsxDMQUW4",
+        authDomain: "universal-portal-108b7.firebaseapp.com",
+        databaseURL: "https://universal-portal-108b7-default-rtdb.europe-west1.firebasedatabase.app",
+        projectId: "universal-portal-108b7",
+        storageBucket: "universal-portal-108b7.appspot.com"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const auth = getAuth(app);
+
+    // DOM Элементлари (Мақолалар)
+    const emailInput = document.getElementById('email');
+    const passInput = document.getElementById('pass');
+    const postIdInput = document.getElementById('postId');
+    const titleInput = document.getElementById('title');
+    const sourceInput = document.getElementById('sourceUrl');
+    const imgInput = document.getElementById('img');
+    const docUrlInput = document.getElementById('docUrl');
+    const videoInput = document.getElementById('videoIframe');
+    const catInput = document.getElementById('cat');
+    const txtInput = document.getElementById('txt');
+    const targetPageHint = document.getElementById('targetPageHint');
+    const imgUploadLabel = document.getElementById('imgUploadLabel');
+    const adminFilter = document.getElementById('adminFilter');
+
+    // Матн ичидаги расмлар учун элементлар
+    const inlineFilesInput = document.getElementById('inlinePostFiles');
+    const inlineStatus = document.getElementById('inlineStatus');
+    const inlineGalleryPreview = document.getElementById('inlineGalleryPreview');
+    const reinsertInlineBtn = document.getElementById('reinsertInlineBtn');
+
+    // DOM Элементлари (Галерея)
+    const galleryIdInput = document.getElementById('galleryId');
+    const galImgUrlInput = document.getElementById('galImgUrl');
+    const galCaptionInput = document.getElementById('galCaption');
+    const galFileInput = document.getElementById('galFile');
+    const galStatus = document.getElementById('galStatus');
+    const galPreviewBox = document.getElementById('galPreviewBox');
+    const galPreview = document.getElementById('galPreview');
+
+    let uploadedDocData = null;
+    let cachedAllPosts = null;
+    let inlineImages = []; // ["data:image/jpeg;base64,...", ...]
+
+    function resolveSectionType(categoryValue) {
+        const val = (categoryValue || '').toLowerCase();
+        if (val.includes('кино') || val.includes('фильм') || val.includes('cinema')) return 'cinema';
+        if (val.includes('клип') || val.includes('klip') || val.includes('мусиқ')) return 'klip';
+        return 'news';
+    }
+
+    function detectPostType(post) {
+        if (!post) return 'news';
+        if (post.type === 'cinema' || post.type === 'klip' || post.type === 'news') return post.type;
+        return resolveSectionType(post.category);
+    }
+
+    function updateCategoryHint() {
+        const type = resolveSectionType(catInput.value);
+        if (type === 'cinema') {
+            targetPageHint.innerHTML = 'Сақланганда <strong>cinema.html</strong> (Кинотеатр) саҳифасида ва ўнг рўйхатда постер расми билан кўринади.';
+            imgUploadLabel.innerHTML = '<i class="fas fa-film mr-1"></i> Фильм постерини юклаш (JPG, PNG, WEBP)';
+            videoInput.placeholder = 'Фильм Iframe коди (<iframe src="..."></iframe>) ёки .mp4 видео манзили';
+        } else if (type === 'klip') {
+            targetPageHint.innerHTML = 'Сақланганда <strong>klip.html</strong> (Клиплар) саҳифасида ва ўнг рўйхатда расми билан кўринади.';
+            imgUploadLabel.innerHTML = '<i class="fas fa-music mr-1"></i> Клип муқова расмини юклаш (JPG, PNG, WEBP)';
+            videoInput.placeholder = 'Клип Iframe коди (<iframe src="..."></iframe>) ёки .mp4 видео манзили';
+        } else {
+            targetPageHint.innerHTML = 'Сақланганда <strong>post.html</strong> (Янгиликлар) саҳифасида кўринади.';
+            imgUploadLabel.innerHTML = '<i class="fas fa-image mr-1"></i> Компьютердан асосий расм юклаш (JPG, PNG, WEBP)';
+            videoInput.placeholder = 'Видео Iframe коди (YouTube embed — ихтиёрий)';
+        }
+    }
+
+    catInput.addEventListener('change', updateCategoryHint);
+    updateCategoryHint();
+
+    // КИРИШ ФУНКЦИЯСИ
+    document.getElementById('loginForm').onsubmit = (e) => {
+        e.preventDefault();
+        signInWithEmailAndPassword(auth, emailInput.value, passInput.value)
+            .catch(err => alert("Логин ёки парол хато: " + err.message));
+    };
+
+    // АВТОРИЗАЦИЯ ҲОЛАТИ
+    onAuthStateChanged(auth, u => {
+        const loginSec = document.getElementById('login-section');
+        const adminContent = document.getElementById('admin-content');
+
+        if(u) {
+            loginSec.classList.add('hidden');
+            adminContent.classList.remove('hidden');
+            loadPosts();
+            loadGalleryItems();
+            loadAnalytics(); 
+        } else {
+            loginSec.classList.remove('hidden');
+            adminContent.classList.add('hidden');
+        }
+    });
+
+    document.getElementById('logoutBtn').onclick = () => signOut(auth);
+
+    // СТАТИСТИКАНИ РЕАЛ ВАҚТДА ЮКЛАШ
+    function loadAnalytics() {
+        const today = new Date().toISOString().split('T')[0];
+
+        onValue(ref(db, `analytics/daily_views/${today}`), (snapshot) => {
+            const views = snapshot.val();
+            document.getElementById('todayViews').innerText = views ? views : 0;
+        });
+
+        onValue(ref(db, `analytics/countries`), (snapshot) => {
+            const countries = snapshot.val();
+            const container = document.getElementById('countryStatsContainer');
+            container.innerHTML = "";
+
+            if (countries) {
+                Object.keys(countries).forEach(country => {
+                    const count = countries[country];
+                    const badge = document.createElement('span');
+                    badge.className = 'px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-xl text-xs font-semibold text-slate-300 inline-flex items-center gap-1.5';
+                    badge.innerHTML = `<i class="fas fa-map-marker-alt text-rose-500"></i> ${country}: <strong class="text-sky-400">${count}</strong>`;
+                    container.appendChild(badge);
+                });
+            } else {
+                container.innerHTML = "<span class='text-xs text-slate-500'>Ташрифлар мавжуд эмас</span>";
+            }
+        });
+    }
+
+    // Умумий расм сиқиш ёрдамчиси (Promise билан)
+    function compressImageAsync(file, maxWidth = 900, quality = 0.75) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > maxWidth) {
+                        height *= maxWidth / width;
+                        width = maxWidth;
+                    }
+
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    resolve(canvas.toDataURL('image/jpeg', quality));
+                };
+                img.onerror = reject;
+                img.src = event.target.result;
+            };
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+        });
+    }
+
+    function compressImageFile(file, maxWidth, quality, callback) {
+        compressImageAsync(file, maxWidth, quality).then(callback);
+    }
+
+    // 1. АСОСИЙ МАҚОЛА РАСМИНИ СИҚИБ ЮКЛАШ
+    document.getElementById('postFile').onchange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const status = document.getElementById('postStatus');
+        const previewBox = document.getElementById('imgPreviewBox');
+        const previewImg = document.getElementById('imgPreview');
+
+        status.classList.remove('hidden');
+        status.className = "text-xs text-sky-400 font-bold pt-1";
+        status.innerText = "⏳ Расм қайта ишланмоқда...";
+
+        compressImageFile(file, 900, 0.75, (compressedBase64) => {
+            imgInput.value = compressedBase64;
+            previewImg.src = compressedBase64;
+            previewBox.classList.remove('hidden');
+            status.className = "text-xs text-emerald-400 font-bold pt-1";
+            status.innerText = "✅ Асосий расм муваффақиятли юкланди!";
+        });
+    };
+
+    imgInput.oninput = () => {
+        const val = imgInput.value.trim();
+        if (val) {
+            document.getElementById('imgPreview').src = val;
+            document.getElementById('imgPreviewBox').classList.remove('hidden');
+        } else {
+            document.getElementById('imgPreviewBox').classList.add('hidden');
+        }
+    };
+
+    // 1B. МАТН ОРАСИГА БИР НЕЧТА РАСМНИ АВТОМАТИК ЖОЙЛАШТИРИШ
+    function distributeImagesInText(rawText, imagesList) {
+        // Аввал эски [РАСМ-...] маркерларини тозалаб оламиз
+        let cleanedText = (rawText || '')
+            .replace(/\n*\s*\[РАСМ-\d+\]\s*\n*/g, '\n\n')
+            .trim();
+
+        if (!imagesList.length) {
+            return cleanedText;
+        }
+
+        // Матнни абзацларга бўламиз (бўш қатор ёки янги қатор бўйича)
+        const paragraphs = cleanedText
+            ? cleanedText.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean)
+            : [];
+
+        // Агар абзацлар кам бўлса, оддий қаторларга бўлиб кўрамиз
+        const blocks = paragraphs.length > 1
+            ? paragraphs
+            : cleanedText.split(/\n+/).map(p => p.trim()).filter(Boolean);
+
+        if (blocks.length === 0) {
+            return imagesList.map((_, idx) => `[РАСМ-${idx + 1}]`).join('\n\n');
+        }
+
+        const resultBlocks = [...blocks];
+        const totalImages = imagesList.length;
+
+        // Расмларни абзацлар орасига тенг тақсимлаб қўямиз
+        for (let i = 0; i < totalImages; i++) {
+            const marker = `[РАСМ-${i + 1}]`;
+            const ratio = (i + 1) / (totalImages + 1);
+            const insertIndex = Math.min(
+                resultBlocks.length,
+                Math.max(1, Math.round(ratio * resultBlocks.length))
+            );
+            resultBlocks.splice(insertIndex + i, 0, marker);
+        }
+
+        return resultBlocks.join('\n\n');
+    }
+
+    function renderInlinePreviews() {
+        inlineGalleryPreview.innerHTML = "";
+        if (!inlineImages.length) {
+            reinsertInlineBtn.classList.add('hidden');
+            return;
+        }
+        reinsertInlineBtn.classList.remove('hidden');
+
+        inlineImages.forEach((src, idx) => {
+            const card = document.createElement('div');
+            card.className = 'relative bg-slate-900 border border-slate-700 rounded-lg overflow-hidden group';
+            card.innerHTML = `
+                <img src="${src}" alt="Расм-${idx + 1}" class="w-full h-24 object-cover">
+                <div class="px-2 py-1 flex items-center justify-between bg-slate-950/90 text-[10px]">
+                    <span class="font-bold text-sky-400">[РАСМ-${idx + 1}]</span>
+                    <button type="button" data-idx="${idx}" class="remove-inline-btn text-rose-400 hover:text-rose-300" title="Олиб ташлаш">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            `;
+            card.querySelector('.remove-inline-btn').onclick = () => {
+                const markerToRemove = `[РАСМ-${idx + 1}]`;
+                inlineImages.splice(idx, 1);
+                // Матндан ўчирилган маркерни олиб ташлаб, қолганларини қайта рақамлаймиз
+                let updatedTxt = txtInput.value.replace(new RegExp(`\\n*\\s*\\${markerToRemove}\\s*\\n*`, 'g'), '\n\n').trim();
+                // Қолган маркерларни тартиб рақамига мослаймиз
+                let counter = 0;
+                updatedTxt = updatedTxt.replace(/\[РАСМ-\d+\]/g, () => {
+                    counter += 1;
+                    return `[РАСМ-${counter}]`;
+                });
+                txtInput.value = updatedTxt;
+                renderInlinePreviews();
+            };
+            inlineGalleryPreview.appendChild(card);
+        });
+    }
+
+    inlineFilesInput.onchange = async (e) => {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+
+        inlineStatus.classList.remove('hidden');
+        inlineStatus.className = "text-center text-xs text-sky-400 font-bold";
+        inlineStatus.innerText = `⏳ ${files.length} та расм сиқилмоқда ва матн орасига жойлаштирилмоқда...`;
+
+        try {
+            const compressedList = [];
+            for (const file of files) {
+                const compressed = await compressImageAsync(file, 850, 0.72);
+                compressedList.push(compressed);
+            }
+
+            inlineImages = [...inlineImages, ...compressedList];
+            txtInput.value = distributeImagesInText(txtInput.value, inlineImages);
+            renderInlinePreviews();
+
+            inlineStatus.className = "text-center text-xs text-emerald-400 font-bold";
+            inlineStatus.innerText = `✅ ${compressedList.length} та расм қўшилди (жами: ${inlineImages.length} та) ва матн орасига автоматик тақсимланди!`;
+        } catch (err) {
+            inlineStatus.className = "text-center text-xs text-rose-400 font-bold";
+            inlineStatus.innerText = "❌ Расмларни юклашда хатолик: " + err.message;
+        } finally {
+            inlineFilesInput.value = "";
+        }
+    };
+
+    reinsertInlineBtn.onclick = () => {
+        if (!inlineImages.length) return;
+        txtInput.value = distributeImagesInText(txtInput.value, inlineImages);
+        renderInlinePreviews();
+        inlineStatus.classList.remove('hidden');
+        inlineStatus.className = "text-center text-xs text-sky-400 font-bold";
+        inlineStatus.innerText = "🔄 Расмлар матн абзацлари орасига қайта тақсимланди!";
+    };
+
+    // 2. ҲУЖЖАТЛАРНИ ЮКЛАШ
+    document.getElementById('docFile').onchange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const docStatus = document.getElementById('docStatus');
+        const maxSize = 5 * 1024 * 1024;
+
+        if (file.size > maxSize) {
+            alert("Файл ҳажми 5 МБ дан катта! Катта файлларни Google Drive ёки Telegram'га юклаб, ҳаволасини пастдаги майдонга қўйинг.");
+            e.target.value = "";
+            return;
+        }
+
+        docStatus.classList.remove('hidden');
+        docStatus.innerText = "⏳ Ҳужжат ўқилмоқда...";
+
+        const reader = new FileReader();
+        reader.onload = function(event) {
+            const base64Data = event.target.result;
+            const ext = file.name.split('.').pop().toLowerCase();
+            
+            uploadedDocData = {
+                name: file.name,
+                ext: ext,
+                size: (file.size / 1024).toFixed(1) + " KB",
+                data: base64Data
+            };
+
+            document.getElementById('docNameDisplay').innerText = file.name;
+            document.getElementById('docSizeDisplay').innerText = uploadedDocData.size;
+            document.getElementById('docBadge').classList.remove('hidden');
+            docStatus.innerText = "✅ Ҳужжат бириктирилди!";
+        };
+        reader.readAsDataURL(file);
+    };
+
+    document.getElementById('clearDocBtn').onclick = () => {
+        uploadedDocData = null;
+        document.getElementById('docFile').value = "";
+        document.getElementById('docBadge').classList.add('hidden');
+        document.getElementById('docStatus').classList.add('hidden');
+    };
 
     // 3. МАҚОЛА / ФИЛЬМ / КЛИПНИ САҚЛАШ ЁКИ ЯНГИЛАШ
     document.getElementById('pubBtn').onclick = () => {
@@ -580,6 +1296,7 @@
             title: titleInput.value.trim(),
             source: sourceInput.value.trim(),
             image: imgInput.value.trim(),
+            inlineImages: inlineImages,
             video: videoInput.value.trim(),
             category: catInput.value,
             content: txtInput.value.trim(),
@@ -596,8 +1313,8 @@
             return alert("Кинотеатр ёки Клиплар бўлими учун видео Iframe коди ёки видео ҳаволасини киритинг!");
         }
 
-        if (sectionType === 'news' && !data.content && !data.document && !data.docUrl) {
-            return alert("Янгилик учун камида матн ёки ҳужжат киритиш шарт!");
+        if (sectionType === 'news' && !data.content && !data.document && !data.docUrl && !data.inlineImages.length) {
+            return alert("Янгилик учун камида матн, расм ёки ҳужжат киритиш шарт!");
         }
 
         pubBtn.disabled = true;
@@ -649,6 +1366,7 @@
             const post = cachedAllPosts[key];
             const pType = detectPostType(post);
             const hasDoc = post.document || post.docUrl;
+            const inlineCount = Array.isArray(post.inlineImages) ? post.inlineImages.length : 0;
 
             let badgeHtml = `<span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-400">Янгилик</span>`;
             if (pType === 'cinema') {
@@ -663,6 +1381,7 @@
                 <div class="overflow-hidden">
                     <h4 class="text-xs font-bold text-slate-200 truncate mb-1">
                         ${hasDoc ? '<i class="fas fa-paperclip text-emerald-400 mr-1" title="Ҳужжат бириктирилган"></i>' : ''}
+                        ${inlineCount ? `<span class="text-sky-400 mr-1">[${inlineCount} расм]</span>` : ''}
                         ${post.title}
                     </h4>
                     <p class="text-[10px] text-slate-500 flex items-center gap-1.5">
@@ -710,6 +1429,9 @@
                 videoInput.value = post.video || "";
                 updateCategoryHint();
 
+                inlineImages = Array.isArray(post.inlineImages) ? [...post.inlineImages] : [];
+                renderInlinePreviews();
+
                 if (post.image) {
                     document.getElementById('imgPreview').src = post.image;
                     document.getElementById('imgPreviewBox').classList.remove('hidden');
@@ -749,16 +1471,20 @@
         txtInput.value = "";
         videoInput.value = "";
         uploadedDocData = null;
+        inlineImages = [];
+        renderInlinePreviews();
         catInput.selectedIndex = 0;
         updateCategoryHint();
 
         document.getElementById('btnText').innerText = "НАШР ҚИЛИШ";
         document.getElementById('cancelEdit').classList.add('hidden');
         document.getElementById('postStatus').classList.add('hidden');
+        document.getElementById('inlineStatus').classList.add('hidden');
         document.getElementById('docStatus').classList.add('hidden');
         document.getElementById('docBadge').classList.add('hidden');
         document.getElementById('imgPreviewBox').classList.add('hidden');
         document.getElementById('postFile').value = "";
+        document.getElementById('inlinePostFiles').value = "";
         document.getElementById('docFile').value = "";
     }
 

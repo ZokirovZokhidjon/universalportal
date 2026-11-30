@@ -33,7 +33,7 @@
     <!-- 1. ЛОГОТИП ВА БРЕНД ҚАТОРИ -->
     <header class="px-5 py-5 border-b border-gray-200 flex flex-col md:flex-row items-center justify-between gap-4">
         <a href="index.html" class="flex items-center gap-3">
-            <img src="logo1.jpg" alt="logo" class="w-12 h-12 object-cover border border-gray-300" onerror="this.style.display='none'">
+            <img src="logo33.webp" alt="logo" class="w-12 h-12 object-cover border border-gray-300" onerror="this.style.display='none'">
             <div class="notranslate">
                 <div class="text-2xl sm:text-3xl font-black tracking-tight leading-none">
                     <span class="text-gray-900">Universal</span><span class="text-purple-700 font-light">Portal</span>
@@ -214,7 +214,7 @@
         filtered.forEach((id) => {
             const item = cachedAllData[id];
             const isCurrent = (id === selectedMovieId);
-            const poster = item.image || 'logo1.jpg';
+            const poster = item.image || 'logo33.webp';
 
             const card = document.createElement('a');
             card.href = `cinema.html?id=${id}`;
@@ -227,7 +227,7 @@
             card.innerHTML = `
                 <img src="${poster}" alt="${item.title || 'Фильм'}"
                      class="w-16 h-20 object-cover border border-gray-200 shrink-0 bg-gray-100"
-                     onerror="this.src='logo1.jpg'">
+                     onerror="this.src='logo33.webp'">
                 <div class="min-w-0 flex-1">
                     <span class="inline-block text-[10px] font-bold uppercase px-2 py-0.5 mb-1 ${
                         isCurrent ? 'bg-purple-700 text-white' : 'bg-gray-200 text-gray-700'
