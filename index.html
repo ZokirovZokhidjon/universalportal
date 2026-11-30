@@ -38,7 +38,6 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
     <style>
-        /* GOOGLE TRANSLATE НИ ЯШИРИШ */
         #google_translate_element,
         .goog-te-banner-frame,
         .skiptranslate,
@@ -56,7 +55,6 @@
             overflow: hidden !important;
         }
 
-        /* NewsFeed расмидан илҳомланган акцент ранг (бинфша-кўк / индиго) */
         :root {
             --accent: #7e22ce;
             --accent-hover: #6b21a8;
@@ -81,13 +79,11 @@
 </head>
 <body class="font-sans min-h-screen flex flex-col">
 
-<!-- ЯШИРИН GOOGLE TRANSLATE -->
 <div id="google_translate_element"></div>
 
-<!-- 1. ЭНГ ТЕПА ҚОРА БАР: ДАВЛАТЛАР СТАТИСТИКАСИ ВА САНА/ТИЛ/АДМИН -->
+<!-- 1. ЭНГ ТЕПА ҚОРА БАР -->
 <div class="bg-[#222222] text-gray-200 text-xs border-b border-black">
     <div class="max-w-6xl mx-auto px-4 py-2 flex flex-col lg:flex-row items-center justify-between gap-2">
-        <!-- Чап: Давлатлар бўйича кўриш статистикаси -->
         <div class="flex items-center gap-2 overflow-x-auto max-w-full w-full lg:w-auto">
             <span class="bg-purple-700 text-white font-bold px-2.5 py-0.5 uppercase tracking-wider shrink-0">
                 <i class="fas fa-globe mr-1"></i> Статистика
@@ -98,7 +94,6 @@
             </div>
         </div>
 
-        <!-- Ўнг: Тиллар, Сана ва Админ -->
         <div class="flex items-center gap-3 shrink-0">
             <div class="lang-buttons notranslate flex gap-1">
                 <button class="lang-btn text-[11px] font-bold px-2 py-0.5 border border-gray-600 bg-[#181818] text-gray-300 hover:text-white transition" id="lang-uz" onclick="setLanguage('uz')">ЎЗБ</button>
@@ -114,10 +109,9 @@
     </div>
 </div>
 
-<!-- 2. СТАТИСТИКАНИНГ ПАСТИДА: ВАЛЮТАЛАР КУРСИ ВА ТУРЛИ ХАБАРЛАР -->
+<!-- 2. ВАЛЮТАЛАР КУРСИ ВА ТЕЗКОР ХАБАРЛАР -->
 <div class="bg-[#181818] text-gray-200 text-xs border-b border-gray-800">
     <div class="max-w-6xl mx-auto px-4 py-2 flex flex-col md:flex-row items-center justify-between gap-2">
-        <!-- Валюталар курси -->
         <div class="flex flex-wrap items-center justify-center gap-3 shrink-0 bg-[#242424] border border-gray-700 px-3 py-1">
             <span class="text-purple-400 font-bold uppercase"><i class="fas fa-coins mr-1"></i> Валюта:</span>
             <span id="usdRate" class="font-semibold text-white">🇺🇸 USD: ...</span>
@@ -127,7 +121,6 @@
             <span id="rubRate" class="font-semibold text-white">🇷🇺 RUB: ...</span>
         </div>
 
-        <!-- Турли тезкор хабарлар -->
         <div class="w-full md:flex-1 flex items-center gap-2 bg-[#222222] border border-gray-800 px-2.5 py-1 overflow-hidden">
             <span class="bg-purple-700 text-white text-[10px] font-extrabold uppercase px-2 py-0.5 shrink-0">
                 Хабарлар
@@ -139,10 +132,10 @@
     </div>
 </div>
 
-<!-- АСОСИЙ КОНТЕЙНЕР (NewsFeed расмидагидек оқ марказий блок) -->
+<!-- АСОСИЙ КОНТЕЙНЕР -->
 <div class="max-w-6xl w-full mx-auto bg-white shadow-xl my-4 border border-gray-200 flex-1">
 
-    <!-- 3. ЛОГОТИП ВА БАННЕР ҚАТОРИ -->
+    <!-- 3. ЛОГОТИП ВА ҚИДИРУВ -->
     <header class="px-5 py-6 border-b border-gray-200 flex flex-col md:flex-row items-center justify-between gap-5">
         <a href="index.html" class="flex items-center gap-3 group">
             <img src="logo33.webp" alt="Universalportal" class="w-14 h-14 object-cover border border-gray-300" onerror="this.style.display='none'">
@@ -156,7 +149,6 @@
             </div>
         </a>
 
-        <!-- Қидирув блоки (расмдаги баннер ўрнида қулай қидирув) -->
         <div class="w-full md:w-96 flex items-center bg-gray-100 border border-gray-300 p-1">
             <input type="text" id="searchInput" onkeyup="if(event.key==='Enter') searchNews()" placeholder="Янгиликлардан қидириш..." class="w-full bg-transparent px-3 py-1.5 text-sm text-gray-800 outline-none">
             <button onclick="searchNews()" class="bg-[#222222] hover:bg-purple-700 text-white text-xs font-bold uppercase px-4 py-2 transition">
@@ -165,7 +157,7 @@
         </div>
     </header>
 
-    <!-- 4. НАВИГАЦИЯ САТРИ (Расмдаги уйча + бўлимлар) -->
+    <!-- 4. НАВИГАЦИЯ САТРИ -->
     <nav class="bg-[#222222] text-white flex flex-wrap items-center justify-between px-0">
         <div class="flex flex-wrap items-center">
             <button onclick="resetNewsView()" class="bg-purple-700 hover:bg-purple-800 text-white px-4 py-3 text-sm font-bold flex items-center gap-2 transition" title="Янгиликлар бош саҳифаси">
@@ -175,7 +167,6 @@
             <a href="post.html" class="px-4 py-3 text-xs font-bold uppercase tracking-wider hover:bg-[#333333] border-r border-gray-800 transition">
                 Барча Янгиликлар
             </a>
-
             <a href="cinema.html" class="px-4 py-3 text-xs font-bold uppercase tracking-wider hover:bg-[#333333] border-r border-gray-800 transition">
                 Кинотеатр
             </a>
@@ -188,15 +179,13 @@
             <a href="chat.html" class="px-4 py-3 text-xs font-bold uppercase tracking-wider hover:bg-[#333333] transition">
                 Чат ва Мурожаат
             </a>
-            
-            <a href="
-            https://t.me/+brqQqgEc2OwxNWEy" class="px-4 py-3 text-xs font-bold uppercase tracking-wider hover:bg-[#333333] transition">
+            <a href="https://t.me/+brqQqgEc2OwxNWEy" target="_blank" class="px-4 py-3 text-xs font-bold uppercase tracking-wider hover:bg-[#333333] transition">
                 Телеграм каналимиз
             </a>
         </div>
     </nav>
 
-    <!-- 5. LATEST NEWS ЛЕНТАСИ ВА ИЖТИМОИЙ ТАРМОҚЛАР (Расмдаги сатр) -->
+    <!-- 5. СЎНГГИ ЯНГИЛИКЛАР ЛЕНТАСИ ВА ИЖТИМОИЙ ТАРМОҚЛАР -->
     <div class="px-5 py-3 bg-gray-50 border-b border-gray-200 flex flex-col sm:flex-row items-center justify-between gap-3">
         <div class="flex items-center w-full sm:w-auto flex-1 bg-white border border-gray-200 overflow-hidden">
             <span class="bg-purple-700 text-white text-xs font-bold px-3 py-1.5 shrink-0">
@@ -210,17 +199,14 @@
         <div class="flex items-center gap-1.5 shrink-0 text-xs">
             <a href="https://t.me/+brqQqgEc2OwxNWEy" target="_blank" class="w-7 h-7 bg-[#222222] hover:bg-sky-600 text-white flex items-center justify-center transition" title="Telegram"><i class="fab fa-telegram-plane"></i></a>
             <a href="https://www.youtube.com/@Universal_CHANEL_2023" target="_blank" class="w-7 h-7 bg-[#222222] hover:bg-red-600 text-white flex items-center justify-center transition" title="YouTube"><i class="fab fa-youtube"></i></a>
-            <!--
-    <a href="https://facebook.com" target="_blank" class="w-7 h-7 bg-[#222222] hover:bg-blue-700 text-white flex items-center justify-center transition" title="Facebook"><i class="fab fa-facebook-f"></i></a>
--->
-        <a href="chat.html" class="w-7 h-7 bg-[#222222] hover:bg-purple-700 text-white flex items-center justify-center transition" title="Алоқа"><i class="fas fa-envelope"></i></a>
+            <a href="chat.html" class="w-7 h-7 bg-[#222222] hover:bg-purple-700 text-white flex items-center justify-center transition" title="Алоқа"><i class="fas fa-envelope"></i></a>
         </div>
     </div>
 
-    <!-- 6. АСОСИЙ КОНТЕНТ: ЧАПДА ФАҚАТ ЯНГИЛИКЛАР, ЎНГДА ЯНГИ КИНОЛАР ВА ҲАМКОРЛАР -->
+    <!-- 6. АСОСИЙ КОНТЕНТ -->
     <main class="p-5 grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
 
-        <!-- ЧАП ҚИСМ (8 устун): ФАҚАТ ЯНГИЛИКЛАР -->
+        <!-- ЧАП ҚИСМ: ЯНГИЛИКЛАР ВА МАҚОЛАЛАР -->
         <section class="lg:col-span-8 space-y-5">
             <div class="flex items-center justify-between border-b-2 border-purple-700 pb-2">
                 <h1 class="text-lg font-black uppercase tracking-wide text-gray-900">
@@ -231,16 +217,13 @@
                 </a>
             </div>
 
-            <!-- Фақат янгиликлар сеткаси -->
             <div id="newsWrapper" class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <p class="col-span-full text-center text-gray-500 py-10">Янгиликлар юкланмоқда...</p>
             </div>
         </section>
 
-        <!-- ЎНГ ҚИСМ (4 устун): ЯНГИ КИРИТИЛГАН КИНОЛАР ВА ҲАМКОРЛАР -->
+        <!-- ЎНГ ҚИСМ: ЯНГИ КИНОЛАР ВА ҲАМКОРЛАР -->
         <aside class="lg:col-span-4 space-y-6">
-
-            <!-- Янги кинолар (Расмдаги LATEST POST услубида) -->
             <div class="border border-gray-200 bg-gray-50 p-4">
                 <div class="border-b-2 border-purple-700 pb-1.5 mb-4 flex items-center justify-between">
                     <h2 class="text-sm font-black uppercase tracking-wider text-gray-900">
@@ -253,7 +236,6 @@
                 </div>
             </div>
 
-            <!-- Ҳамкорлар -->
             <div class="border border-gray-200 bg-gray-50 p-4">
                 <div class="border-b-2 border-purple-700 pb-1.5 mb-4 flex items-center justify-between">
                     <h2 class="text-sm font-black uppercase tracking-wider text-gray-900">
@@ -261,11 +243,8 @@
                     </h2>
                     <a href="chat.html" class="text-[11px] font-bold text-purple-700 hover:underline">Алоқа</a>
                 </div>
-                <div id="partnersWrapper" class="space-y-3">
-                    <!-- Ҳамкорлар шу ерга чиқади -->
-                </div>
+                <div id="partnersWrapper" class="space-y-3"></div>
             </div>
-
         </aside>
 
     </main>
@@ -316,7 +295,6 @@
         if (activeBtn) activeBtn.classList.add('!bg-purple-700', '!border-purple-600', '!text-white');
     }
 
-    // Жорий сана (расмдаги юқори ўнг бурчак санаси каби)
     const dateEl = document.getElementById('currentDateText');
     if (dateEl) {
         dateEl.textContent = new Date().toLocaleDateString('uz-UZ', {
@@ -333,38 +311,42 @@
   pbjs.que = pbjs.que || [];
 
   pbjs.que.push(function () {
-    pbjs.addAdUnits([{
-      code: 'ad-slot-1',
-      mediaTypes: {
-        banner: {
-          sizes: [[300, 250], [728, 90]]
-        }
-      },
-      bids: [{
-        bidder: 'yandex',
-        params: {
-          placementId: 'R-A-20533409-1',
-          cur: 'USD'
-        }
-      }]
-    }]);
+    try {
+      pbjs.addAdUnits([{
+        code: 'ad-slot-1',
+        mediaTypes: {
+          banner: {
+            sizes: [[300, 250], [728, 90]]
+          }
+        },
+        bids: [{
+          bidder: 'yandex',
+          params: {
+            placementId: 'R-A-20533409-1',
+            cur: 'USD'
+          }
+        }]
+      }]);
 
-    pbjs.requestBids({
-      bidsBackHandler: function () {
-        var highestBids = pbjs.getHighestCpmBids('ad-slot-1');
-        if (highestBids.length > 0) {
-          var iframe = document.createElement('iframe');
-          iframe.frameBorder = '0';
-          iframe.scrolling = 'no';
-          iframe.width = highestBids[0].width || 300;
-          iframe.height = highestBids[0].height || 250;
-          var container = document.getElementById('ad-slot-1');
-          container.innerHTML = '';
-          container.appendChild(iframe);
-          pbjs.renderAd(iframe.contentWindow.document, highestBids[0].adId);
+      pbjs.requestBids({
+        bidsBackHandler: function () {
+          try {
+            var highestBids = pbjs.getHighestCpmBids('ad-slot-1');
+            if (highestBids.length > 0) {
+              var iframe = document.createElement('iframe');
+              iframe.frameBorder = '0';
+              iframe.scrolling = 'no';
+              iframe.width = highestBids[0].width || 300;
+              iframe.height = highestBids[0].height || 250;
+              var container = document.getElementById('ad-slot-1');
+              container.innerHTML = '';
+              container.appendChild(iframe);
+              pbjs.renderAd(iframe.contentWindow.document, highestBids[0].adId);
+            }
+          } catch (err) {}
         }
-      }
-    });
+      });
+    } catch (err) {}
   });
 </script>
 
@@ -389,13 +371,31 @@
     let allPosts = {};
     let searchTerm = '';
 
+    // Мақола, кино ёки клип эканини аниқлаш
+    // Агар кино/клип экани аниқ бўлмаса, мақола/янгилик ('news') деб олади
     function getItemType(p) {
-        if (!p) return 'news';
-        if (p.type === 'cinema' || p.type === 'klip' || p.type === 'news') return p.type;
+        if (!p || typeof p !== 'object') return 'news';
+        const t = String(p.type || '').toLowerCase().trim();
+        if (t === 'cinema' || t === 'movie' || t === 'film' || t === 'кино') return 'cinema';
+        if (t === 'klip' || t === 'clip' || t === 'music' || t === 'клип') return 'klip';
+        if (t === 'news' || t === 'article' || t === 'post' || t === 'мақола' || t === 'янгилик') return 'news';
+
         const raw = `${p.category || ''} ${p.section || ''}`.toLowerCase();
         if (raw.includes('кино') || raw.includes('фильм') || raw.includes('cinema')) return 'cinema';
         if (raw.includes('клип') || raw.includes('klip') || raw.includes('мусиқ')) return 'klip';
         return 'news';
+    }
+
+    // Пост санаси ёки калити бўйича янгисини тепага чиқариш
+    function sortEntriesNewestFirst(obj) {
+        return Object.entries(obj || {}).sort((a, b) => {
+            const [keyA, valA] = a;
+            const [keyB, valB] = b;
+            const timeA = Number(valA?.timestamp || valA?.createdAt || 0);
+            const timeB = Number(valB?.timestamp || valB?.createdAt || 0);
+            if (timeA && timeB) return timeB - timeA;
+            return String(keyB).localeCompare(String(keyA));
+        });
     }
 
     function getCountryFlag(name) {
@@ -411,7 +411,6 @@
         return '🌍';
     }
 
-    // Ташрифчи давлатини ёзиш
     async function trackVisitor() {
         if (sessionStorage.getItem("visited")) return;
         sessionStorage.setItem("visited", "true");
@@ -429,11 +428,10 @@
             updates[`analytics/countries/Бошқа давлат`] = increment(1);
         }
 
-        update(ref(db), updates);
+        update(ref(db), updates).catch(() => {});
     }
     trackVisitor();
 
-    // Тепада давлатлар статистикаси
     onValue(ref(db, 'analytics/countries'), (snapshot) => {
         const data = snapshot.val() || {};
         const bar = document.getElementById('countryStatsBar');
@@ -455,7 +453,6 @@
         }).join('');
     });
 
-    // Валюта курслари (Марказий банк API)
     async function loadCurrencies() {
         try {
             const res = await fetch('https://cbu.uz/uz/arkhiv-kursov-valyut/json/');
@@ -488,21 +485,23 @@
         renderNews();
     };
 
-    // Постларни олиш
+    // Асосий тугун: all_posts
     onValue(ref(db, 'all_posts'), (snapshot) => {
-        allPosts = snapshot.val() || {};
+        const val = snapshot.val();
+        console.log("Firebase all_posts:", val);
+        allPosts = val && typeof val === 'object' ? val : {};
         renderNews();
         renderSidebarCinema();
         updateTickers();
     });
 
     function updateTickers() {
-        const keys = Object.keys(allPosts).reverse();
-        const newsTitles = keys
-            .map(id => allPosts[id])
-            .filter(p => p && getItemType(p) === 'news' && p.title)
+        const entries = sortEntriesNewestFirst(allPosts);
+        const newsTitles = entries
+            .map(([, p]) => p)
+            .filter(p => p && getItemType(p) === 'news' && (p.title || p.name))
             .slice(0, 6)
-            .map(p => `• ${p.title}`);
+            .map(p => `• ${p.title || p.name}`);
 
         if (newsTitles.length > 0) {
             const joined = newsTitles.join(' &nbsp;&nbsp;&nbsp; ');
@@ -511,27 +510,32 @@
         }
     }
 
-    // Фақат янгиликларни чиқариш
     function renderNews() {
         const wrapper = document.getElementById('newsWrapper');
         wrapper.innerHTML = '';
 
-        const keys = Object.keys(allPosts).reverse();
+        const entries = sortEntriesNewestFirst(allPosts);
         let count = 0;
 
-        keys.forEach(id => {
-            const p = allPosts[id];
-            if (!p || getItemType(p) !== 'news') return;
+        entries.forEach(([id, p]) => {
+            if (!p || typeof p !== 'object') return;
+            if (getItemType(p) !== 'news') return;
+
+            const title = p.title || p.name || '';
+            const category = p.category || p.section || 'Мақола / Янгилик';
+            const description = p.description || p.text || p.content || p.body || '';
+            const imageUrl = p.image || p.img || p.photo || p.cover || '';
 
             const matches = !searchTerm ||
-                (p.title || '').toLowerCase().includes(searchTerm) ||
-                (p.category || '').toLowerCase().includes(searchTerm);
+                title.toLowerCase().includes(searchTerm) ||
+                category.toLowerCase().includes(searchTerm) ||
+                String(description).toLowerCase().includes(searchTerm);
 
             if (!matches) return;
             count++;
 
-            const media = p.image
-                ? `<img src="${p.image}" alt="${p.title || ''}" class="w-full h-44 object-cover bg-gray-200" onerror="this.style.display='none'">`
+            const media = imageUrl
+                ? `<img src="${imageUrl}" alt="${title}" class="w-full h-44 object-cover bg-gray-200" onerror="this.style.display='none'">`
                 : p.video
                     ? `<div class="video-container">${p.video}</div>`
                     : `<div class="w-full h-36 bg-gray-200 flex items-center justify-center text-gray-400"><i class="fas fa-newspaper text-3xl"></i></div>`;
@@ -543,15 +547,15 @@
                     ${media}
                     <div class="p-4">
                         <span class="inline-block bg-purple-700 text-white text-[10px] font-bold uppercase px-2 py-0.5 mb-2">
-                            ${p.category || 'Янгилик'}
+                            ${category}
                         </span>
                         <h3 class="text-base font-bold text-gray-900 leading-snug line-clamp-2">
-                            <a href="post.html?id=${id}" class="hover:text-purple-700 transition">${p.title || ''}</a>
+                            <a href="post.html?id=${encodeURIComponent(id)}" class="hover:text-purple-700 transition">${title || 'Номсиз мақола'}</a>
                         </h3>
                     </div>
                 </div>
                 <div class="px-4 py-2.5 bg-gray-50 border-t border-gray-200 flex items-center justify-between text-[11px] text-gray-500">
-                    <span><i class="far fa-clock mr-1"></i>${p.time || 'Яқинда'}</span>
+                    <span><i class="far fa-clock mr-1"></i>${p.time || p.date || 'Яқинда'}</span>
                     <span><i class="fas fa-eye mr-1"></i>${p.views || 0}</span>
                 </div>
             `;
@@ -559,16 +563,15 @@
         });
 
         if (count === 0) {
-            wrapper.innerHTML = `<p class="col-span-full text-center text-gray-500 py-10">Янгиликлар топилмади.</p>`;
+            wrapper.innerHTML = `<p class="col-span-full text-center text-gray-500 py-10">Янгиликлар ёки мақолалар топилмади.</p>`;
         }
     }
 
-    // Ўнг томонда янги кинолар (расмдаги LATEST POST услубида)
     function renderSidebarCinema() {
         const container = document.getElementById('sidebarCinemaWrapper');
-        const keys = Object.keys(allPosts).reverse();
-        const movies = keys
-            .map(id => ({ id, ...allPosts[id] }))
+        const entries = sortEntriesNewestFirst(allPosts);
+        const movies = entries
+            .map(([id, item]) => ({ id, ...item }))
             .filter(item => getItemType(item) === 'cinema')
             .slice(0, 5);
 
@@ -577,30 +580,32 @@
             return;
         }
 
-        container.innerHTML = movies.map(m => `
-            <a href="cinema.html?id=${m.id}" class="flex items-start gap-3 pb-3 border-b border-gray-200 last:border-b-0 last:pb-0 group">
-                <div class="w-16 h-12 bg-gray-200 shrink-0 overflow-hidden flex items-center justify-center">
-                    ${m.image
-                        ? `<img src="${m.image}" alt="${m.title || ''}" class="w-full h-full object-cover">`
-                        : `<i class="fas fa-film text-purple-700"></i>`
-                    }
-                </div>
-                <div class="min-w-0 flex-1">
-                    <h4 class="text-xs font-bold text-gray-800 group-hover:text-purple-700 leading-snug line-clamp-2">
-                        ${m.title || 'Номсиз кино'}
-                    </h4>
-                    <span class="text-[10px] text-gray-500"><i class="fas fa-eye mr-1"></i>${m.views || 0}</span>
-                </div>
-            </a>
-        `).join('');
+        container.innerHTML = movies.map(m => {
+            const img = m.image || m.img || m.photo || '';
+            return `
+                <a href="cinema.html?id=${encodeURIComponent(m.id)}" class="flex items-start gap-3 pb-3 border-b border-gray-200 last:border-b-0 last:pb-0 group">
+                    <div class="w-16 h-12 bg-gray-200 shrink-0 overflow-hidden flex items-center justify-center">
+                        ${img
+                            ? `<img src="${img}" alt="${m.title || ''}" class="w-full h-full object-cover">`
+                            : `<i class="fas fa-film text-purple-700"></i>`
+                        }
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <h4 class="text-xs font-bold text-gray-800 group-hover:text-purple-700 leading-snug line-clamp-2">
+                            ${m.title || 'Номсиз кино'}
+                        </h4>
+                        <span class="text-[10px] text-gray-500"><i class="fas fa-eye mr-1"></i>${m.views || 0}</span>
+                    </div>
+                </a>
+            `;
+        }).join('');
     }
 
-    // Ҳамкорлар
     const fallbackPartners = [
         { name: "Dr. Universal Маркази", desc: "Соғломлаштириш ва мануал терапия", url: "https://druniversal.vercel.app" },
         { name: "Universal Service", desc: "Веб-сайт ва ботлар яратиш", url: "https://universal-service.netlify.app" },
-        { name: "Suno", desc: "Онлайн мусиқа яратиш", url: "suno.com" },
-         { name: "Медиабай", desc: "Онлайн тв,фильмлар", url: "https://mediabay.uz/" }
+        { name: "Suno", desc: "Онлайн мусиқа яратиш", url: "https://suno.com" },
+        { name: "Медиабай", desc: "Онлайн тв,фильмлар", url: "https://mediabay.uz/" }
     ];
 
     function renderPartners(list) {
