@@ -322,7 +322,19 @@
     const db = getDatabase(app);
 
     let allPosts = {};
+    let postsNode = {};
+    let combinedPosts = {};
     let searchTerm = '';
+
+    function rebuildCombinedPosts() {
+        combinedPosts = {
+            ...(postsNode && typeof postsNode === 'object' ? postsNode : {}),
+            ...(allPosts && typeof allPosts === 'object' ? allPosts : {})
+        };
+        renderNews();
+        renderSidebarCinema();
+        updateTickers();
+    }
 
     function getItemType(p) {
         if (!p || typeof p !== 'object') return 'news';
@@ -337,15 +349,37 @@
         return 'news';
     }
 
+    function getItemTimestamp(val) {
+        const raw = val?.createdAt ?? val?.timestamp ?? val?.created_at ?? 0;
+        const num = Number(raw);
+        if (!Number.isNaN(num) && num > 0) return num;
+        const parsed = Date.parse(raw);
+        return Number.isNaN(parsed) ? 0 : parsed;
+    }
+
     function sortEntriesNewestFirst(obj) {
         return Object.entries(obj || {}).sort((a, b) => {
             const [keyA, valA] = a;
             const [keyB, valB] = b;
-            const timeA = Number(valA?.timestamp || valA?.createdAt || 0);
-            const timeB = Number(valB?.timestamp || valB?.createdAt || 0);
-            if (timeA && timeB) return timeB - timeA;
+            const timeA = getItemTimestamp(valA);
+            const timeB = getItemTimestamp(valB);
+            if (timeA && timeB && timeA !== timeB) return timeB - timeA;
+            if (timeB && !timeA) return 1;
+            if (timeA && !timeB) return -1;
             return String(keyB).localeCompare(String(keyA));
         });
+    }
+
+    function formatItemDate(p) {
+        if (p?.time) return String(p.time);
+        if (p?.date) return String(p.date);
+        const ts = getItemTimestamp(p);
+        if (ts) {
+            return new Date(ts).toLocaleDateString('uz-UZ', {
+                year: 'numeric', month: 'short', day: 'numeric'
+            });
+        }
+        return 'Яқинда';
     }
 
     function getCountryFlag(name) {
@@ -438,13 +472,17 @@
     onValue(ref(db, 'all_posts'), (snapshot) => {
         const val = snapshot.val();
         allPosts = val && typeof val === 'object' ? val : {};
-        renderNews();
-        renderSidebarCinema();
-        updateTickers();
+        rebuildCombinedPosts();
+    });
+
+    onValue(ref(db, 'posts'), (snapshot) => {
+        const val = snapshot.val();
+        postsNode = val && typeof val === 'object' ? val : {};
+        rebuildCombinedPosts();
     });
 
     function updateTickers() {
-        const entries = sortEntriesNewestFirst(allPosts);
+        const entries = sortEntriesNewestFirst(combinedPosts);
         const newsTitles = entries
             .map(([, p]) => p)
             .filter(p => p && getItemType(p) === 'news' && (p.title || p.name))
@@ -462,7 +500,7 @@
         const wrapper = document.getElementById('newsWrapper');
         wrapper.innerHTML = '';
 
-        const entries = sortEntriesNewestFirst(allPosts);
+        const entries = sortEntriesNewestFirst(combinedPosts);
         let count = 0;
 
         entries.forEach(([id, p]) => {
@@ -503,7 +541,7 @@
                     </div>
                 </div>
                 <div class="px-4 py-2.5 bg-gray-50 border-t border-gray-200 flex items-center justify-between text-[11px] text-gray-500">
-                    <span><i class="far fa-clock mr-1"></i>${p.time || p.date || 'Яқинда'}</span>
+                    <span><i class="far fa-clock mr-1"></i>${formatItemDate(p)}</span>
                     <span><i class="fas fa-eye mr-1"></i>${p.views || 0}</span>
                 </div>
             `;
@@ -517,7 +555,7 @@
 
     function renderSidebarCinema() {
         const container = document.getElementById('sidebarCinemaWrapper');
-        const entries = sortEntriesNewestFirst(allPosts);
+        const entries = sortEntriesNewestFirst(combinedPosts);
         const movies = entries
             .map(([id, item]) => ({ id, ...item }))
             .filter(item => getItemType(item) === 'cinema')
