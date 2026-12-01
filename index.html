@@ -304,7 +304,6 @@
 </script>
 
 <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
-
 <!-- FIREBASE ВА МАЪЛУМОТЛАР СКРИПТИ -->
 <script type="module">
     import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
@@ -326,11 +325,36 @@
     let combinedPosts = {};
     let searchTerm = '';
 
+    function buildUniquePostsMap() {
+        const merged = {};
+        const sources = [
+            ...(Object.entries(postsNode || {}).map(([id, item]) => ({ id, item, src: 'posts' }))),
+            ...(Object.entries(allPosts || {}).map(([id, item]) => ({ id, item, src: 'all_posts' })))
+        ];
+
+        sources.forEach(({ id, item }) => {
+            if (!item || typeof item !== 'object') return;
+            const titleKey = String(item.title || item.name || '').trim().toLowerCase();
+            const tsKey = String(getItemTimestamp(item));
+            const dedupKey = titleKey ? `${titleKey}__${tsKey}` : id;
+
+            if (!merged[dedupKey]) {
+                merged[dedupKey] = { ...item, _id: id };
+            } else {
+                merged[dedupKey] = { ...merged[dedupKey], ...item, _id: merged[dedupKey]._id || id };
+            }
+        });
+
+        const result = {};
+        Object.values(merged).forEach((entry) => {
+            const key = entry._id || String(Math.random());
+            result[key] = entry;
+        });
+        return result;
+    }
+
     function rebuildCombinedPosts() {
-        combinedPosts = {
-            ...(postsNode && typeof postsNode === 'object' ? postsNode : {}),
-            ...(allPosts && typeof allPosts === 'object' ? allPosts : {})
-        };
+        combinedPosts = buildUniquePostsMap();
         renderNews();
         renderSidebarCinema();
         updateTickers();
@@ -341,7 +365,6 @@
         const t = String(p.type || '').toLowerCase().trim();
         if (t === 'cinema' || t === 'movie' || t === 'film' || t === 'кино') return 'cinema';
         if (t === 'klip' || t === 'clip' || t === 'music' || t === 'клип') return 'klip';
-        if (t === 'news' || t === 'article' || t === 'post' || t === 'мақола' || t === 'янгилик') return 'news';
 
         const raw = `${p.category || ''} ${p.section || ''}`.toLowerCase();
         if (raw.includes('кино') || raw.includes('фильм') || raw.includes('cinema')) return 'cinema';
@@ -350,7 +373,7 @@
     }
 
     function getItemTimestamp(val) {
-        const raw = val?.createdAt ?? val?.timestamp ?? val?.created_at ?? 0;
+        const raw = val?.updatedAt ?? val?.createdAt ?? val?.timestamp ?? val?.created_at ?? 0;
         const num = Number(raw);
         if (!Number.isNaN(num) && num > 0) return num;
         const parsed = Date.parse(raw);
@@ -420,6 +443,7 @@
         const data = snapshot.val() || {};
         const bar = document.getElementById('countryStatsBar');
         const badge = document.getElementById('totalVisitorsBadge');
+        if (!bar || !badge) return;
 
         const entries = Object.entries(data).sort((a, b) => b[1] - a[1]);
         const total = entries.reduce((sum, [, c]) => sum + Number(c || 0), 0);
@@ -491,13 +515,16 @@
 
         if (newsTitles.length > 0) {
             const joined = newsTitles.join(' &nbsp;&nbsp;&nbsp; ');
-            document.getElementById('latestNewsStrip').innerHTML = joined;
-            document.getElementById('breakingNewsMarquee').innerHTML = joined;
+            const strip = document.getElementById('latestNewsStrip');
+            const marquee = document.getElementById('breakingNewsMarquee');
+            if (strip) strip.innerHTML = joined;
+            if (marquee) marquee.innerHTML = joined;
         }
     }
 
     function renderNews() {
         const wrapper = document.getElementById('newsWrapper');
+        if (!wrapper) return;
         wrapper.innerHTML = '';
 
         const entries = sortEntriesNewestFirst(combinedPosts);
@@ -511,6 +538,7 @@
             const category = p.category || p.section || 'Мақола / Янгилик';
             const description = p.description || p.text || p.content || p.body || '';
             const imageUrl = p.image || p.img || p.photo || p.cover || '';
+            const videoEmbed = p.videoIframe || p.video || '';
 
             const matches = !searchTerm ||
                 title.toLowerCase().includes(searchTerm) ||
@@ -521,9 +549,12 @@
             count++;
 
             const media = imageUrl
-                ? `<img src="${imageUrl}" alt="${title}" class="w-full h-44 object-cover bg-gray-200" onerror="this.replaceWith(Object.assign(document.createElement('div'), {className:'w-full h-36 bg-gray-200 flex items-center justify-center text-gray-400', innerHTML:'<i class=\\'fas fa-newspaper text-3xl\\'></i>'}))">`
-                : p.video
-                    ? `<div class="video-container">${p.video}</div>`
+                ? `<div class="w-full h-44 bg-gray-200 flex items-center justify-center overflow-hidden">
+                        <img src="${imageUrl}" alt="${title}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                        <div class="hidden w-full h-full items-center justify-center text-gray-400"><i class="fas fa-newspaper text-3xl"></i></div>
+                   </div>`
+                : videoEmbed
+                    ? `<div class="video-container">${videoEmbed}</div>`
                     : `<div class="w-full h-36 bg-gray-200 flex items-center justify-center text-gray-400"><i class="fas fa-newspaper text-3xl"></i></div>`;
 
             const card = document.createElement('article');
@@ -555,6 +586,8 @@
 
     function renderSidebarCinema() {
         const container = document.getElementById('sidebarCinemaWrapper');
+        if (!container) return;
+
         const entries = sortEntriesNewestFirst(combinedPosts);
         const movies = entries
             .map(([id, item]) => ({ id, ...item }))
@@ -596,6 +629,7 @@
 
     function renderPartners(list) {
         const container = document.getElementById('partnersWrapper');
+        if (!container) return;
         container.innerHTML = list.map(p => `
             <a href="${p.url || '#'}" target="${(p.url || '').startsWith('http') ? '_blank' : '_self'}" class="block bg-white border border-gray-200 hover:border-purple-700 p-2.5 transition">
                 <div class="text-xs font-extrabold text-gray-900">${p.name}</div>
