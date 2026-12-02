@@ -37,12 +37,6 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
-    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NKBQSWJL"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-</script>
     <style>
         #google_translate_element,
         .goog-te-banner-frame,
@@ -84,6 +78,147 @@
     </style>
 </head>
 <body class="font-sans min-h-screen flex flex-col">
+
+
+    <script>
+  // =========================================================================
+  // 1. СИ (СУНЪИЙ ИНТЕЛЛЕКТ) СОЗЛАМАЛАРИ
+  // =========================================================================
+  const AI_API_KEY = "5cT0nOTzRMmPRUxKkgqXvw"; // Эслатма: ишга туширгач, калитни сервер (.env) га олинг
+  const AI_API_URL = "https://api.example.com/v1/chat"; // Бу ерга СИ сервисингизнинг ҳақиқий URL манзилини ёзинг
+
+  // =========================================================================
+  // 2. СИ ЧАТ ВИДЖЕТИ ФУНКЦИЯЛАРИ
+  // =========================================================================
+  function toggleAiChat() {
+    const win = document.getElementById("aiChatWindow");
+    const btn = document.getElementById("aiToggleBtn");
+    if (!win || !btn) return;
+    win.classList.toggle("hidden");
+    btn.classList.toggle("hidden");
+  }
+
+  function sendQuickPrompt(text) {
+    const input = document.getElementById("aiUserInput");
+    const win = document.getElementById("aiChatWindow");
+    const btn = document.getElementById("aiToggleBtn");
+    if (!input) return;
+
+    if (win && win.classList.contains("hidden")) {
+      win.classList.remove("hidden");
+      btn.classList.add("hidden");
+    }
+    input.value = text;
+    input.form.dispatchEvent(new Event("submit", { cancelable: true }));
+  }
+
+  function appendChatMessage(text, isUser = false) {
+    const box = document.getElementById("aiChatMessages");
+    if (!box) return;
+
+    const div = document.createElement("div");
+    div.className = isUser
+      ? "bg-[#6d28d9] text-white p-3 rounded-lg rounded-tr-none max-w-[85%] ml-auto leading-relaxed whitespace-pre-line"
+      : "bg-gray-100 text-gray-800 p-3 rounded-lg rounded-tl-none max-w-[92%] leading-relaxed whitespace-pre-line";
+    div.textContent = text;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+    return div;
+  }
+
+  // СИ га сўров юбориш учун умумий функция (Чат ва Мурожаат формаси учун)
+  async function askAiAssistant(promptText) {
+    const response = await fetch(AI_API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${AI_API_KEY}`
+      },
+      body: JSON.stringify({
+        system: "Сен «Ҳуқуқий Таянч» инсон ҳуқуқлари жамоат бирлашмасининг ўзбек тилидаги ҳуқуқий маслаҳатчисисан. Аниқ, қонуний ва тушунарли жавоб бер.",
+        prompt: promptText
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP хатолик: ${response.status}`);
+    }
+
+    const data = await response.json();
+    // Сервис жавоб форматига қараб мосланади (reply, text, message ёки choices)
+    return data.reply || data.text || data.message || data.choices?.[0]?.message?.content || "Жавоб олинди.";
+  }
+
+  // ЧАТ формаси юборилганда ишлайди
+  async function handleAiSubmit(event) {
+    event.preventDefault();
+    const input = document.getElementById("aiUserInput");
+    const prompt = input.value.trim();
+    if (!prompt) return;
+
+    appendChatMessage(prompt, true);
+    input.value = "";
+    const loadingMsg = appendChatMessage("⏳ Ҳуқуқий таҳлил тайёрланмоқда...", false);
+
+    try {
+      const answer = await askAiAssistant(prompt);
+      if (loadingMsg) loadingMsg.remove();
+      appendChatMessage(answer, false);
+    } catch (err) {
+      if (loadingMsg) loadingMsg.remove();
+      appendChatMessage("⚠️ СИ сервисига уланишда хатолик юз берди. API манзилини текширинг.", false);
+      console.error(err);
+    }
+  }
+
+  // =========================================================================
+  // 3. «ТЕЗКОР МУРОЖААТ ЙЎЛЛАШ» ФОРМАСИ УЧУН ФУНКЦИЯ
+  // =========================================================================
+  async function submitAppeal(event) {
+    event.preventDefault();
+    const form = event.target;
+    const fullName = form.querySelector('input[type="text"]').value.trim();
+    const phone = form.querySelector('input[type="tel"]').value.trim();
+    const message = form.querySelector("textarea").value.trim();
+
+    if (!fullName || !phone || !message) return;
+
+    // 1) Мурожаатни localStorage га сақлаб қўйиш (admin.html да кўриш учун ҳам қулай)
+    const appeals = JSON.parse(localStorage.getItem("huquqiy_appeals") || "[]");
+    appeals.unshift({
+      id: Date.now(),
+      fullName,
+      phone,
+      message,
+      date: new Date().toLocaleString("uz-UZ")
+    });
+    localStorage.setItem("huquqiy_appeals", JSON.stringify(appeals));
+
+    // 2) СИ чат ойнасини очиб, мурожаатчига дарҳол дастлабки ҳуқуқий таҳлил бериш
+    const win = document.getElementById("aiChatWindow");
+    const btn = document.getElementById("aiToggleBtn");
+    if (win && win.classList.contains("hidden")) {
+      win.classList.remove("hidden");
+      btn.classList.add("hidden");
+    }
+
+    appendChatMessage(`📩 Янги мурожаат (${fullName}):\n${message}`, true);
+    const loadingMsg = appendChatMessage("⏳ Мурожаатингиз қабул қилинди. СИ дастлабки ҳуқуқий тавсия тайёрламоқда...", false);
+
+    form.reset();
+
+    try {
+      const prompt = `Фуқаро ${fullName} (тел: ${phone}) қуйидаги мурожаатни юборди: "${message}". Унга Ўзбекистон қонунчилиги асосида қисқача дастлабки ҳуқуқий йўналиш ва қайси органга қандай тартибда мурожаат қилиш кераклигини тушунтир.`;
+      const answer = await askAiAssistant(prompt);
+      if (loadingMsg) loadingMsg.remove();
+      appendChatMessage(answer, false);
+    } catch (err) {
+      if (loadingMsg) loadingMsg.remove();
+      appendChatMessage("✅ Мурожаатингиз тизимга сақланди! Мутахассисларимиз тез орада сиз билан боғланишади.", false);
+    }
+  }
+</script>
+ 
 
 <div id="google_translate_element"></div>
 
@@ -308,6 +443,9 @@
         });
     }
 </script>
+
+
+
 
 <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 <!-- FIREBASE ВА МАЪЛУМОТЛАР СКРИПТИ -->
