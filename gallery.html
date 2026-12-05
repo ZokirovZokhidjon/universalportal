@@ -174,6 +174,15 @@
     let slideIndex = 0;
     let totalSlides = 1;
 
+    function normalizeGalleryItem(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        const image = raw.img || raw.image || raw.url || raw.photo || '';
+        const text = raw.caption || raw.text || raw.description || '';
+        const ts = raw.updatedAt || raw.createdAt || 0;
+        const time = raw.time || (ts ? new Date(ts).toLocaleString('uz-UZ') : '');
+        return { ...raw, image, text, time, ts };
+    }
+
     function openLightbox(item) {
         lightboxImg.src = item.image || '';
         lightboxText.innerText = item.text || '';
@@ -247,7 +256,7 @@
         if (e.target === lightboxModal) lightboxModal.classList.add('hidden');
     };
 
-    onValue(ref(db, 'gallery_items'), (snapshot) => {
+    onValue(ref(db, 'gallery'), (snapshot) => {
         const data = snapshot.val();
         grid.innerHTML = "";
 
@@ -257,10 +266,10 @@
             return;
         }
 
-        const items = Object.keys(data)
-            .reverse()
-            .map((id) => data[id])
-            .filter((item) => item && item.image);
+        const items = Object.values(data)
+            .map(normalizeGalleryItem)
+            .filter((item) => item && item.image)
+            .sort((a, b) => (b.ts || 0) - (a.ts || 0));
 
         countBadge.innerText = `${items.length} та расм`;
         renderCompactCarousel(items);
