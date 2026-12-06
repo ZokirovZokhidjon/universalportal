@@ -49,14 +49,58 @@
     </style>
 </head>
 <body class="font-sans min-h-screen flex flex-col">
+<!-- 1. ЭНГ ТЕПА ҚОРА БАР (СТАТИСТИКА) -->
+<div class="bg-[#222222] text-gray-200 text-xs border-b border-black">
+    <div class="max-w-6xl mx-auto px-4 py-2 flex flex-col lg:flex-row items-center justify-between gap-2">
+        <div class="flex items-center gap-2 overflow-x-auto max-w-full w-full lg:w-auto">
+            <span class="bg-purple-700 text-white font-bold px-2.5 py-0.5 uppercase tracking-wider shrink-0">
+                <i class="fas fa-globe mr-1"></i> Статистика
+            </span>
+            <span id="totalVisitorsBadge" class="text-purple-300 font-bold shrink-0">Жами: ...</span>
+            <div id="countryStatsBar" class="flex items-center gap-2">
+                <span class="text-gray-400">Юкланмоқда...</span>
+            </div>
+        </div>
 
+        <div class="flex items-center gap-3 shrink-0">
+            <span id="currentDateText" class="text-gray-300 hidden sm:inline"></span>
+            <a href="admin.html" class="text-gray-300 hover:text-white flex items-center gap-1 font-semibold notranslate" title="Админ панель">
+                <i class="fas fa-user-circle text-sm"></i>
+                <span class="hidden sm:inline">Кабинет</span>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- 2. ВАЛЮТАЛАР КУРСИ ВА ТЕЗКОР ХАБАРЛАР -->
+<div class="bg-[#181818] text-gray-200 text-xs border-b border-gray-800">
+    <div class="max-w-6xl mx-auto px-4 py-2 flex flex-col md:flex-row items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center justify-center gap-3 shrink-0 bg-[#242424] border border-gray-700 px-3 py-1">
+            <span class="text-purple-400 font-bold uppercase"><i class="fas fa-coins mr-1"></i> Валюта:</span>
+            <span id="usdRate" class="font-semibold text-white">🇺🇸 USD: ...</span>
+            <span class="text-gray-600">|</span>
+            <span id="eurRate" class="font-semibold text-white">🇪🇺 EUR: ...</span>
+            <span class="text-gray-600">|</span>
+            <span id="rubRate" class="font-semibold text-white">🇷🇺 RUB: ...</span>
+        </div>
+
+        <div class="w-full md:flex-1 flex items-center gap-2 bg-[#222222] border border-gray-800 px-2.5 py-1 overflow-hidden">
+            <span class="bg-purple-700 text-white text-[10px] font-extrabold uppercase px-2 py-0.5 shrink-0">
+                Хабарлар
+            </span>
+            <marquee id="breakingNewsMarquee" behavior="scroll" direction="left" scrollamount="6" class="text-gray-200">
+                📢 Universalportal — Сўнгги янгиликлар, кинотеатр, клиплар ва фойдали хабарлар порталига хуш келибсиз!
+            </marquee>
+        </div>
+    </div>
+</div>
 <!-- АСОСИЙ ПОРТАЛ КОНТЕЙНЕРИ -->
 <div class="max-w-6xl w-full mx-auto bg-white shadow-xl my-4 border border-gray-200 flex-1 flex flex-col">
 
-    <!-- 1. ЛОГОТИП ВА ҚИДИРУВ ҚАТОРИ -->
+<!-- 1. ЛОГОТИП ВА ҚИДИРУВ ҚАТОРИ -->
     <header class="px-5 py-5 border-b border-gray-200 flex flex-col md:flex-row items-center justify-between gap-4">
-        <a href="index.html" class="flex items-center gap-3">
-            <img src="logo1.jpg" alt="logo" class="w-12 h-12 object-cover border border-gray-300" onerror="this.style.display='none'">
+        <a href="index.html" class="flex items-center gap-3 group">
+            <img src="logo.webp" alt="logo" class="w-24 h-24 rounded-full object-cover border-2 border-purple-600 shadow-xl transition-transform duration-300 group-hover:scale-105" onerror="this.style.display='none'">
             <div class="notranslate">
                 <div class="text-2xl sm:text-3xl font-black tracking-tight leading-none">
                     <span class="text-gray-900">Universal</span><span class="text-purple-700 font-light">Portal</span>
