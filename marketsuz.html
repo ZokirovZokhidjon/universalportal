@@ -7,7 +7,128 @@
 
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<!-- UZSE акция нархлари ўтиб турувчи лента -->
+<div class="uz-ticker-wrap" id="uzseTickerWrap">
+  <div class="uz-ticker-badge">UZSE • 07.12.2026</div>
+  <div class="uz-ticker-viewport">
+    <div class="uz-ticker-track" id="uzseTickerTrack"></div>
+  </div>
+</div>
 
+<style>
+  .uz-ticker-wrap {
+    display: flex;
+    align-items: center;
+    background: linear-gradient(90deg, #0b132b, #1c2541);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+    overflow: hidden;
+    margin: 14px 0 20px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    font-family: Inter, system-ui, sans-serif;
+  }
+
+  .uz-ticker-badge {
+    background: #025ff4;
+    color: #fff;
+    font-weight: 700;
+    font-size: 12px;
+    padding: 10px 14px;
+    white-space: nowrap;
+    letter-spacing: 0.4px;
+    z-index: 2;
+  }
+
+  .uz-ticker-viewport {
+    overflow: hidden;
+    flex: 1;
+    position: relative;
+  }
+
+  .uz-ticker-track {
+    display: inline-flex;
+    align-items: center;
+    gap: 28px;
+    padding: 9px 16px;
+    white-space: nowrap;
+    animation: uzScrollTicker 38s linear infinite;
+  }
+
+  .uz-ticker-wrap:hover .uz-ticker-track {
+    animation-play-state: paused;
+  }
+
+  .uz-tick-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #f1f5f9;
+    font-size: 13.5px;
+    text-decoration: none;
+  }
+
+  .uz-tick-code {
+    font-weight: 700;
+    color: #38bdf8;
+  }
+
+  .uz-tick-name {
+    color: #cbd5e1;
+  }
+
+  .uz-tick-price {
+    font-weight: 700;
+    color: #4ade80;
+  }
+
+  .uz-tick-date {
+    font-size: 11.5px;
+    color: #94a3b8;
+  }
+
+  @keyframes uzScrollTicker {
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(-50%);
+    }
+  }
+</style>
+
+<script>
+  (function () {
+    const stocks = [
+      { code: "AGMKP", name: "Olmaliq KMK", price: "30 300 сўм", date: "07.12.2026", url: "https://uzse.uz/isu_infos/STK?isu_cd=UZ700055K015" },
+      { code: "KFSK", name: "Kafolat sug'urta", price: "85 сўм", date: "07.12.2026", url: "https://uzse.uz/isu_infos/STK?isu_cd=UZ7001100005" },
+      { code: "KFSKP", name: "Kafolat sug'urta (преф.)", price: "5 150 сўм", date: "07.12.2026", url: "https://uzse.uz/isu_infos/STK?isu_cd=UZ700110K018" },
+      { code: "AGBA", name: "Agrobank", price: "580 сўм", date: "07.12.2026", url: "https://uzse.uz/isu_infos/STK?isu_cd=UZ7001560000" },
+      { code: "AGBAP", name: "Agrobank (преф.)", price: "8 955 сўм", date: "07.12.2026", url: "https://uzse.uz/isu_infos/STK?isu_cd=UZ700156K011" },
+      { code: "URTS", name: "O'zRTXB", price: "13 320 сўм", date: "07.12.2026", url: "https://uzse.uz/isu_infos/STK?isu_cd=UZ7043200003" },
+      { code: "UZMK", name: "O'zmetkombinat", price: "8 550 сўм", date: "07.12.2026", url: "https://uzse.uz/" },
+      { code: "UZMKP", name: "O'zmetkombinat (преф.)", price: "3 761.13 сўм", date: "07.12.2026", url: "https://uzse.uz/" },
+      { code: "KSCM", name: "Quvasoycement", price: "103 806.07 сўм", date: "07.12.2026", url: "https://uzse.uz/" },
+      { code: "KVTS", name: "Kvarts", price: "3 206 сўм", date: "07.12.2026", url: "https://uzse.uz/" }
+    ];
+
+    const track = document.getElementById("uzseTickerTrack");
+    if (!track) return;
+
+    function buildItems(list) {
+      return list.map(s => `
+        <a class="uz-tick-item" href="${s.url}" target="_blank" rel="noopener noreferrer" title="${s.name} — ${s.price}">
+          <span class="uz-tick-code">${s.code}</span>
+          <span class="uz-tick-name">(${s.name}):</span>
+          <span class="uz-tick-price">${s.price}</span>
+          <span class="uz-tick-date">[${s.date}]</span>
+        </a>
+      `).join("");
+    }
+
+    // Узлуксиз айланиши учун рўйхатни икки марта қўямиз
+    track.innerHTML = buildItems(stocks) + buildItems(stocks);
+  })();
+</script>
     <style>
         :root {
             --accent: #7e22ce;
@@ -287,7 +408,7 @@
 
             console.log("SNAPSHOT VAL:", snap.val());
             statusEl.textContent = `База жавоби: ${snap.val() ? "маълумот бор" : "бўш/ёпиқ"}`;
-            
+
             state.items = list;
             statusEl.textContent = `Фаол карточкалар: ${list.length} та`;
 
