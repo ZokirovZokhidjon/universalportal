@@ -333,6 +333,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             <a href="https://t.me/+brqQqgEc2OwxNWEy" target="_blank" class="px-4 py-3 text-xs font-bold uppercase tracking-wider hover:bg-[#333333] transition">
                 Телеграм каналимиз
             </a>
+             <a href="marketsuz.html" target="_blank" class="px-4 py-3 text-xs font-bold uppercase tracking-wider hover:bg-[#333333] transition">
+                «Савдо-сотиқ
+            </a>
         </div>
     </nav>
 
@@ -571,7 +574,46 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         if (n.includes('ireland')) return '🇮🇪';
         return '🌍';
     }
+// 1. Захира нархлар рўйхати (агар Firebase ёки prices.json бўш бўлса)
+    const fallbackMarketPrices = [
+        { title: "3-синф буғдой", category: "Буғдой ва пахта", price: "2 850 сўм / кг", source: "Агро кузатув", updated: "2026-12-08" },
+        { title: "Пахта толаси", category: "Буғдой ва пахта", price: "Келишилади", source: "Маълумот рўйхати", updated: "2026-12-08" },
+        { title: "Озиқ-овқат ва полиз", category: "Озиқ-овқат", price: "2 200 — 4 600 сўм / кг", source: "Бозор рўйхати", updated: "2026-12-08" },
+        { title: "Трикотаж ва текстиль", category: "Текстиль", price: "38 000 — 65 000 сўм / кг", source: "Текстиль рўйхати", updated: "2026-12-08" }
+    ];
 
+    function renderMarketPrices(list) {
+        const container = document.getElementById('marketPricesWrapper');
+        if (!container) return;
+
+        const items = Array.isArray(list) && list.length ? list : fallbackMarketPrices;
+
+        container.innerHTML = items.map(item => `
+            <div class="bg-white border border-gray-200 hover:border-purple-700 p-4 flex flex-col justify-between transition">
+                <div>
+                    <span class="inline-block bg-purple-700 text-white text-[10px] font-bold uppercase px-2 py-0.5 mb-2">
+                        ${item.category || 'Маҳсулот'}
+                    </span>
+                    <h4 class="text-sm font-bold text-gray-900">${item.title || 'Номсиз маҳсулот'}</h4>
+                    <div class="text-base font-extrabold text-purple-700 mt-1">${item.price || 'Келишилади'}</div>
+                </div>
+                <div class="mt-3 pt-2 border-t border-gray-100 flex items-center justify-between text-[11px] text-gray-500">
+                    <span>${item.source || 'Манба'}</span>
+                    <span>${item.updated || ''}</span>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // 2. Firebase 'market_prices' тугунини кузатиш (янгиланса, саҳифада автоматик чиқади)
+    onValue(ref(db, 'market_prices'), (snap) => {
+        const val = snap.val();
+        if (val && typeof val === 'object' && Object.keys(val).length > 0) {
+            renderMarketPrices(Object.values(val));
+        } else {
+            renderMarketPrices(fallbackMarketPrices);
+        }
+    });
     async function trackVisitor() {
         if (sessionStorage.getItem("visited")) return;
         sessionStorage.setItem("visited", "true");
