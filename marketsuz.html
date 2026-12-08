@@ -47,7 +47,7 @@
             </div>
 
             <div id="statusBadge" class="text-xs bg-purple-50 text-purple-800 border border-purple-200 px-3 py-1 font-medium">
-                Нархлар юкланмоқда...
+                Маълумотлар юкланмоқда...
             </div>
         </div>
     </header>
@@ -58,9 +58,9 @@
         <!-- Қисқа маълумот баннери -->
         <section class="bg-white border border-gray-200 p-4 mb-5 flex flex-wrap items-center justify-between gap-3">
             <div>
-                <h2 class="text-base font-bold text-gray-900">Озиқ-овқат, полиз, буғдой, пахта ва трикотаж нархлари</h2>
+                <h2 class="text-base font-bold text-gray-900">Озиқ-овқат, полиз, буғдой, пахта ва трикотаж маълумотлари</h2>
                 <p class="text-xs text-gray-500 mt-0.5">
-                    Карточкалар маълумотлар рўйхати асосида шаклланади. Нарх ва шартлар томонлар келишувига кўра аниқланади.
+                    Маълумотлар Firebase базаси асосида акс этади. Аниқ нарх ва шартлар кўрсатилган манба ёки томонлар келишувига кўра белгиланади.
                 </p>
             </div>
             <div id="lastUpdatedText" class="text-xs text-gray-500 font-medium"></div>
@@ -100,7 +100,7 @@
         <!-- Изоҳ -->
         <section class="mt-6 bg-white border border-gray-200 p-3.5 text-xs text-gray-500">
             <i class="fas fa-info-circle text-purple-700 mr-1"></i>
-            Ушбу саҳифа ахборот ва нарх карточкалари витринаси ҳисобланади; тўғридан-тўғри тўлов ёки етказиб бериш кафолати юритилмайди.
+            Ушбу саҳифа ахборот витринаси ҳисобланади; нарх ва шартлар базадаги ёзувлар ҳамда расмий манбалар асосида юритилади.
         </section>
     </main>
 
@@ -124,65 +124,8 @@
         const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
         const db = getDatabase(app);
 
-        const fallbackPrices = [
-            {
-                id: "p1",
-                category: "Буғдой ва пахта",
-                title: "3-синф буғдой (улгуржи партия)",
-                price: "2 850 сўм / кг",
-                unitInfo: "Минимал ҳажм: келишув асосида",
-                source: "Агро рўйхат",
-                updated: "2026-12-08"
-            },
-            {
-                id: "p2",
-                category: "Буғдой ва пахта",
-                title: "Пахта толаси",
-                price: "Келишилади",
-                unitInfo: "Стандарт / партия бўйича",
-                source: "Хўжалик маълумоти",
-                updated: "2026-12-08"
-            },
-            {
-                id: "p3",
-                category: "Озиқ-овқат ва полиз",
-                title: "1-навли буғдой уни",
-                price: "4 600 сўм / кг",
-                unitInfo: "Қоп ёки улгуржи нархда",
-                source: "Озиқ-овқат кузатуви",
-                updated: "2026-12-08"
-            },
-            {
-                id: "p4",
-                category: "Озиқ-овқат ва полиз",
-                title: "Сабзи, пиёз ва полиз маҳсулотлари",
-                price: "2 200 — 3 400 сўм / кг",
-                unitInfo: "Мавсумий ва навга қараб",
-                source: "Полиз маълумоти",
-                updated: "2026-12-08"
-            },
-            {
-                id: "p5",
-                category: "Трикотаж ва текстиль",
-                title: "Трикотаж мато (кулир / футер)",
-                price: "38 000 — 65 000 сўм / кг",
-                unitInfo: "Зичлик ва таркибга кўра",
-                source: "Текстиль каталоги",
-                updated: "2026-12-08"
-            },
-            {
-                id: "p6",
-                category: "Трикотаж ва текстиль",
-                title: "Тайёр трикотаж ва текстиль маҳсулотлари",
-                price: "Келишилади",
-                unitInfo: "Буюртма партияси бўйича",
-                source: "Ишлаб чиқарувчи рўйхати",
-                updated: "2026-12-08"
-            }
-        ];
-
         const state = {
-            items: [...fallbackPrices],
+            items: [],
             category: "all",
             query: ""
         };
@@ -201,7 +144,70 @@
                 .replace(/"/g, "&quot;");
         }
 
+        function sanitizeUrl(url) {
+            const raw = String(url ?? "").trim();
+            if (!raw) return "";
+            if (/^https?:\/\//i.test(raw)) return raw;
+            return "";
+        }
+
+        function renderCardImage(item) {
+            const imgUrl = sanitizeUrl(item.image || item.imageUrl || item.photo || "");
+            if (!imgUrl) return "";
+
+            const altText = escapeText(item.title || "Маҳсулот расми");
+            return `
+                <div class="w-full h-40 bg-gray-100 border-b border-gray-200 overflow-hidden">
+                    <img
+                        src="${escapeText(imgUrl)}"
+                        alt="${altText}"
+                        loading="lazy"
+                        class="w-full h-40 object-cover"
+                        onerror="this.closest('div').remove();"
+                    >
+                </div>
+            `;
+        }
+
+        function renderSourceLink(item) {
+            const sourceName = escapeText(item.source || "Манба кўрсатилмаган");
+            const safeUrl = sanitizeUrl(item.sourceUrl || item.url || item.link || "");
+
+            if (safeUrl) {
+                return `
+                    <div class="flex items-center justify-between gap-2 w-full">
+                        <span class="truncate"><i class="fas fa-database mr-1 text-gray-400"></i>${sourceName}</span>
+                        <a
+                            href="${escapeText(safeUrl)}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="text-purple-700 hover:text-purple-900 font-semibold shrink-0 inline-flex items-center gap-1"
+                        >
+                            <span>Манба</span>
+                            <i class="fas fa-external-link-alt text-[10px]"></i>
+                        </a>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="flex items-center justify-between gap-2 w-full">
+                    <span class="truncate"><i class="fas fa-database mr-1 text-gray-400"></i>${sourceName}</span>
+                    <span class="text-gray-400 font-medium shrink-0">Нарх карточкаси</span>
+                </div>
+            `;
+        }
+
         function renderCards() {
+            if (!state.items.length) {
+                gridEl.innerHTML = `
+                    <div class="col-span-full bg-white border border-dashed border-gray-300 p-8 text-center text-sm text-gray-500">
+                        Ҳозирча базада нарх карточкалари киритилмаган.
+                    </div>
+                `;
+                return;
+            }
+
             const q = state.query.trim().toLowerCase();
 
             const filtered = state.items.filter((item) => {
@@ -225,26 +231,28 @@
             }
 
             gridEl.innerHTML = filtered.map((item) => `
-                <article class="bg-white border border-gray-200 hover:border-purple-700 p-4 flex flex-col justify-between transition">
+                <article class="bg-white border border-gray-200 hover:border-purple-700 flex flex-col justify-between transition overflow-hidden">
                     <div>
-                        <div class="flex items-center justify-between gap-2 mb-2">
-                            <span class="inline-block bg-purple-700 text-white text-[10px] font-bold uppercase px-2 py-0.5">
-                                ${escapeText(item.category || "Маҳсулот")}
-                            </span>
-                            <span class="text-[11px] text-gray-400">${escapeText(item.updated || "")}</span>
+                        ${renderCardImage(item)}
+                        <div class="p-4">
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <span class="inline-block bg-purple-700 text-white text-[10px] font-bold uppercase px-2 py-0.5">
+                                    ${escapeText(item.category || "Маҳсулот")}
+                                </span>
+                                <span class="text-[11px] text-gray-400">${escapeText(item.updated || "")}</span>
+                            </div>
+                            <h3 class="text-sm sm:text-base font-bold text-gray-900 leading-snug">
+                                ${escapeText(item.title || "Номсиз маҳсулот")}
+                            </h3>
+                            <div class="text-base sm:text-lg font-extrabold text-purple-700 mt-1.5">
+                                ${escapeText(item.price || "Келишилади")}
+                            </div>
+                            ${item.unitInfo ? `<p class="text-xs text-gray-500 mt-1">${escapeText(item.unitInfo)}</p>` : ""}
                         </div>
-                        <h3 class="text-sm sm:text-base font-bold text-gray-900 leading-snug">
-                            ${escapeText(item.title || "Номсиз маҳсулот")}
-                        </h3>
-                        <div class="text-base sm:text-lg font-extrabold text-purple-700 mt-1.5">
-                            ${escapeText(item.price || "Келишилади")}
-                        </div>
-                        ${item.unitInfo ? `<p class="text-xs text-gray-500 mt-1">${escapeText(item.unitInfo)}</p>` : ""}
                     </div>
 
-                    <div class="mt-4 pt-2.5 border-t border-gray-100 flex items-center justify-between text-[11px] text-gray-500">
-                        <span><i class="fas fa-database mr-1 text-gray-400"></i>${escapeText(item.source || "Манба")}</span>
-                        <span class="text-purple-700 font-semibold">Нарх карточкаси</span>
+                    <div class="px-4 pb-3 pt-2.5 border-t border-gray-100 flex items-center justify-between text-[11px] text-gray-500">
+                        ${renderSourceLink(item)}
                     </div>
                 </article>
             `).join("");
@@ -264,31 +272,28 @@
             renderCards();
         });
 
-       onValue(ref(db, "market_prices"), (snap) => {
+        onValue(ref(db, "market_prices"), (snap) => {
             const val = snap.val();
             let list = [];
 
             if (val && typeof val === "object") {
                 if (val.title || val.price || val.category) {
-                    // Агар майдонлар бевосита market_prices ичида турса (битта карточка)
                     list = [val];
                 } else {
-                    // Агар ичида алоҳида товар объектлари турса (бир нечта карточка)
                     const rawList = Array.isArray(val) ? val : Object.values(val);
                     list = rawList.filter((item) => item && typeof item === "object");
                 }
             }
 
-            if (list.length > 0) {
-                state.items = list;
-                statusEl.textContent = `Фаол карточкалар: ${list.length} та`;
-                const latestDate = list.map((x) => x?.updated).filter(Boolean).sort().pop();
-                updatedEl.textContent = latestDate ? `Янгиланган: ${latestDate}` : "";
-            } else {
-                state.items = [...fallbackPrices];
-                statusEl.textContent = `Асосий рўйхат (${fallbackPrices.length} та карточка)`;
-                updatedEl.textContent = "Янгиланган: 2026-12-08";
-            }
+            console.log("SNAPSHOT VAL:", snap.val());
+            statusEl.textContent = `База жавоби: ${snap.val() ? "маълумот бор" : "бўш/ёпиқ"}`;
+            
+            state.items = list;
+            statusEl.textContent = `Фаол карточкалар: ${list.length} та`;
+
+            const latestDate = list.map((x) => x?.updated).filter(Boolean).sort().pop();
+            updatedEl.textContent = latestDate ? `Янгиланган: ${latestDate}` : "";
+
             renderCards();
         });
 
