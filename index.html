@@ -37,15 +37,14 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
-
     <!-- Google Tag Manager -->
-<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-})(window,document,'script','dataLayer','GTM-NKBQSWJL');</script>
-<!-- End Google Tag Manager -->
- 
+    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-NKBQSWJL');</script>
+    <!-- End Google Tag Manager -->
+
     <style>
         #google_translate_element,
         .goog-te-banner-frame,
@@ -81,6 +80,29 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             width: 100%; height: 100%;
         }
 
+        /* "Барчаси" тугмаси босилганда дропдаун импульси */
+        @keyframes allMenuPulse {
+            0% {
+                opacity: 0;
+                transform: translateY(-8px) scale(0.96);
+                box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.75);
+            }
+            55% {
+                opacity: 1;
+                transform: translateY(0) scale(1.02);
+                box-shadow: 0 0 0 12px rgba(168, 85, 247, 0);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+                box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+            }
+        }
+
+        .dropdown-pulse-open {
+            animation: allMenuPulse 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: #1f2937; }
         ::-webkit-scrollbar-thumb { background: #6b7280; border-radius: 4px; }
@@ -88,8 +110,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 </head>
 <body class="font-sans min-h-screen flex flex-col">
 
-
-    <script>
+<script>
   // =========================================================================
   // 1. СИ (СУНЪИЙ ИНТЕЛЛЕКТ) СОЗЛАМАЛАРИ
   // =========================================================================
@@ -115,10 +136,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
     if (win && win.classList.contains("hidden")) {
       win.classList.remove("hidden");
-      btn.classList.add("hidden");
+      if (btn) btn.classList.add("hidden");
     }
     input.value = text;
-    input.form.dispatchEvent(new Event("submit", { cancelable: true }));
+    if (input.form) {
+      input.form.dispatchEvent(new Event("submit", { cancelable: true }));
+    }
   }
 
   function appendChatMessage(text, isUser = false) {
@@ -135,7 +158,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     return div;
   }
 
-  // СИ га сўров юбориш учун умумий функция (Чат ва Мурожаат формаси учун)
   async function askAiAssistant(promptText) {
     const response = await fetch(AI_API_URL, {
       method: "POST",
@@ -154,11 +176,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     }
 
     const data = await response.json();
-    // Сервис жавоб форматига қараб мосланади (reply, text, message ёки choices)
     return data.reply || data.text || data.message || data.choices?.[0]?.message?.content || "Жавоб олинди.";
   }
 
-  // ЧАТ формаси юборилганда ишлайди
   async function handleAiSubmit(event) {
     event.preventDefault();
     const input = document.getElementById("aiUserInput");
@@ -192,7 +212,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
     if (!fullName || !phone || !message) return;
 
-    // 1) Мурожаатни localStorage га сақлаб қўйиш (admin.html да кўриш учун ҳам қулай)
     const appeals = JSON.parse(localStorage.getItem("huquqiy_appeals") || "[]");
     appeals.unshift({
       id: Date.now(),
@@ -203,12 +222,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     });
     localStorage.setItem("huquqiy_appeals", JSON.stringify(appeals));
 
-    // 2) СИ чат ойнасини очиб, мурожаатчига дарҳол дастлабки ҳуқуқий таҳлил бериш
     const win = document.getElementById("aiChatWindow");
     const btn = document.getElementById("aiToggleBtn");
     if (win && win.classList.contains("hidden")) {
       win.classList.remove("hidden");
-      btn.classList.add("hidden");
+      if (btn) btn.classList.add("hidden");
     }
 
     appendChatMessage(`📩 Янги мурожаат (${fullName}):\n${message}`, true);
@@ -227,7 +245,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     }
   }
 </script>
- 
 
 <div id="google_translate_element"></div>
 
@@ -285,8 +302,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <!-- АСОСИЙ КОНТЕЙНЕР -->
 <div class="max-w-6xl w-full mx-auto bg-white shadow-xl my-4 border border-gray-200 flex-1">
 
-   
-<!-- 3. ЛОГОТИП ВА ҚИДИРУВ -->
+    <!-- 3. ЛОГОТИП ВА ҚИДИРУВ -->
     <header class="px-5 py-6 border-b border-gray-200 flex flex-col md:flex-row items-center justify-between gap-5">
         <a href="index.html" class="flex items-center gap-3 group">
             <img src="logo.webp" alt="Universalportal" class="w-24 h-24 rounded-full object-cover border-2 border-purple-600 shadow-xl transition-transform duration-300 group-hover:scale-105" onerror="this.style.display='none'">
@@ -308,35 +324,54 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         </div>
     </header>
 
-    <!-- 4. НАВИГАЦИЯ САТРИ -->
-    <nav class="bg-[#222222] text-white flex flex-wrap items-center justify-between px-0">
+    <!-- 4. НАВИГАЦИЯ САТРИ (ИХЧАМЛАШТИРИЛГАН) -->
+    <nav class="bg-[#222222] text-white flex flex-wrap items-center justify-between px-0 relative z-30">
         <div class="flex flex-wrap items-center">
             <button onclick="resetNewsView()" class="bg-purple-700 hover:bg-purple-800 text-white px-4 py-3 text-sm font-bold flex items-center gap-2 transition" title="Янгиликлар бош саҳифаси">
                 <i class="fas fa-home"></i>
                 <span>Янгиликлар</span>
             </button>
-            <a href="post.html" class="px-4 py-3 text-xs font-bold uppercase tracking-wider hover:bg-[#333333] border-r border-gray-800 transition">
-                Барча Янгиликлар
-            </a>
+
+            <!-- "Барчаси" тугмаси ва импульс дропдаун менюси -->
+            <div class="relative border-r border-gray-800" id="allDropdownContainer">
+                <button type="button" id="allDropdownBtn" onclick="toggleAllDropdown(event)" aria-expanded="false" aria-controls="allDropdownMenu"
+                    class="px-4 py-3 text-xs font-bold uppercase tracking-wider hover:bg-[#333333] flex items-center gap-2 transition">
+                    <span>Барчаси</span>
+                    <i id="allDropdownArrow" class="fas fa-chevron-down text-[10px] transition-transform duration-200"></i>
+                </button>
+
+                <div id="allDropdownMenu"
+                    class="hidden absolute left-0 top-full w-64 bg-[#181818] border border-purple-600/80 divide-y divide-gray-800 z-50">
+                    <a href="gallery.html" class="flex items-center gap-3 px-4 py-3 text-xs font-bold uppercase tracking-wider text-gray-200 hover:bg-purple-700 hover:text-white transition">
+                        <i class="fas fa-images w-4 text-center text-purple-400"></i>
+                        <span>ГАЛЕРЕЯ</span>
+                    </a>
+                    <a href="chat.html" class="flex items-center gap-3 px-4 py-3 text-xs font-bold uppercase tracking-wider text-gray-200 hover:bg-purple-700 hover:text-white transition">
+                        <i class="fas fa-comments w-4 text-center text-purple-400"></i>
+                        <span>ЧАТ ВА МУРОЖААТ</span>
+                    </a>
+                    <a href="https://t.me/+brqQqgEc2OwxNWEy" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 px-4 py-3 text-xs font-bold uppercase tracking-wider text-gray-200 hover:bg-purple-700 hover:text-white transition">
+                        <i class="fab fa-telegram-plane w-4 text-center text-purple-400"></i>
+                        <span>ТЕЛЕГРАМ КАНАЛИМИЗ</span>
+                    </a>
+                    <a href="marketsuz.html" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 px-4 py-3 text-xs font-bold uppercase tracking-wider text-gray-200 hover:bg-purple-700 hover:text-white transition">
+                        <i class="fas fa-store w-4 text-center text-purple-400"></i>
+                        <span>САВДО-СОТИҚ</span>
+                    </a>
+                    <a href="post.html?category=hikoyalar" class="flex items-center gap-3 px-4 py-3 text-xs font-semibold tracking-wider text-gray-200 hover:bg-purple-700 hover:text-white transition">
+                        <i class="fas fa-book-open w-4 text-center text-purple-400"></i>
+                        <span>Хикоялар</span>
+                    </a>
+                </div>
+            </div>
+
             <a href="cinema.html" class="px-4 py-3 text-xs font-bold uppercase tracking-wider hover:bg-[#333333] border-r border-gray-800 transition">
                 Кинотеатр
             </a>
             <a href="klip.html" class="px-4 py-3 text-xs font-bold uppercase tracking-wider hover:bg-[#333333] border-r border-gray-800 transition">
                 Клиплар
             </a>
-            <a href="gallery.html" class="px-4 py-3 text-xs font-bold uppercase tracking-wider hover:bg-[#333333] border-r border-gray-800 transition">
-                Галерея
-            </a>
-            <a href="chat.html" class="px-4 py-3 text-xs font-bold uppercase tracking-wider hover:bg-[#333333] transition">
-                Чат ва Мурожаат
-            </a>
-            <a href="https://t.me/+brqQqgEc2OwxNWEy" target="_blank" class="px-4 py-3 text-xs font-bold uppercase tracking-wider hover:bg-[#333333] transition">
-                Телеграм каналимиз
-            </a>
-             <a href="marketsuz.html" target="_blank" class="px-4 py-3 text-xs font-bold uppercase tracking-wider hover:bg-[#333333] transition">
-                Савдо-сотиқ
-            </a>
-              <a href="armon.html" target="_blank" class="px-4 py-3 text-xs font-bold uppercase tracking-wider hover:bg-[#333333] transition">
+            <a href="armon.html" target="_blank" class="px-4 py-3 text-xs font-bold uppercase tracking-wider hover:bg-[#333333] transition">
                 Юракдаги армоним
             </a>
         </div>
@@ -354,8 +389,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         </div>
 
         <div class="flex items-center gap-1.5 shrink-0 text-xs">
-            <a href="https://t.me/+brqQqgEc2OwxNWEy" target="_blank" class="w-7 h-7 bg-[#222222] hover:bg-sky-600 text-white flex items-center justify-center transition" title="Telegram"><i class="fab fa-telegram-plane"></i></a>
-            <a href="https://www.youtube.com/@Universal_CHANEL_2023" target="_blank" class="w-7 h-7 bg-[#222222] hover:bg-red-600 text-white flex items-center justify-center transition" title="YouTube"><i class="fab fa-youtube"></i></a>
+            <a href="https://t.me/+brqQqgEc2OwxNWEy" target="_blank" rel="noopener noreferrer" class="w-7 h-7 bg-[#222222] hover:bg-sky-600 text-white flex items-center justify-center transition" title="Telegram"><i class="fab fa-telegram-plane"></i></a>
+            <a href="https://www.youtube.com/@Universal_CHANEL_2023" target="_blank" rel="noopener noreferrer" class="w-7 h-7 bg-[#222222] hover:bg-red-600 text-white flex items-center justify-center transition" title="YouTube"><i class="fab fa-youtube"></i></a>
             <a href="chat.html" class="w-7 h-7 bg-[#222222] hover:bg-purple-700 text-white flex items-center justify-center transition" title="Алоқа"><i class="fas fa-envelope"></i></a>
         </div>
     </div>
@@ -406,6 +441,19 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
     </main>
 
+    <!-- БОЗОР НАРХЛАРИ БЛОКИ (Firebase market_prices учун) -->
+    <section class="px-5 pb-6">
+        <div class="border border-gray-200 bg-gray-50 p-4">
+            <div class="border-b-2 border-purple-700 pb-1.5 mb-4 flex items-center justify-between">
+                <h2 class="text-sm font-black uppercase tracking-wider text-gray-900">
+                    Бозор Нархлари
+                </h2>
+                <a href="marketsuz.html" class="text-[11px] font-bold text-purple-700 hover:underline">Савдо-сотиқ</a>
+            </div>
+            <div id="marketPricesWrapper" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+        </div>
+    </section>
+
     <!-- FOOTER -->
     <footer class="bg-[#222222] text-gray-300 text-xs px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-2">
         <p>© 2026 <strong>Universalportal</strong>. Барча ҳуқуқлар ҳимояланган.</p>
@@ -418,6 +466,53 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     </footer>
 
 </div>
+
+<!-- "БАРЧАСИ" ДРОПДАУН ИМПУЛЬС СКРИПТИ -->
+<script>
+    function closeAllDropdown() {
+        const menu = document.getElementById("allDropdownMenu");
+        const btn = document.getElementById("allDropdownBtn");
+        const arrow = document.getElementById("allDropdownArrow");
+        if (!menu || !btn) return;
+        menu.classList.add("hidden");
+        menu.classList.remove("dropdown-pulse-open");
+        btn.setAttribute("aria-expanded", "false");
+        if (arrow) arrow.classList.remove("rotate-180");
+    }
+
+    function toggleAllDropdown(event) {
+        if (event) event.stopPropagation();
+        const menu = document.getElementById("allDropdownMenu");
+        const btn = document.getElementById("allDropdownBtn");
+        const arrow = document.getElementById("allDropdownArrow");
+        if (!menu || !btn) return;
+
+        const isOpen = !menu.classList.contains("hidden");
+        if (isOpen) {
+            closeAllDropdown();
+        } else {
+            menu.classList.remove("hidden");
+            menu.classList.remove("dropdown-pulse-open");
+            void menu.offsetWidth;
+            menu.classList.add("dropdown-pulse-open");
+            btn.setAttribute("aria-expanded", "true");
+            if (arrow) arrow.classList.add("rotate-180");
+        }
+    }
+
+    document.addEventListener("click", (e) => {
+        const container = document.getElementById("allDropdownContainer");
+        if (container && !container.contains(e.target)) {
+            closeAllDropdown();
+        }
+    });
+
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+            closeAllDropdown();
+        }
+    });
+</script>
 
 <!-- GOOGLE TRANSLATE СКРИПТИ -->
 <script type="text/javascript">
@@ -460,10 +555,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     }
 </script>
 
-
-
-
 <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
 <!-- FIREBASE ВА МАЪЛУМОТЛАР СКРИПТИ -->
 <script type="module">
     import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
@@ -577,7 +670,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         if (n.includes('ireland')) return '🇮🇪';
         return '🌍';
     }
-// 1. Захира нархлар рўйхати (агар Firebase ёки prices.json бўш бўлса)
+
     const fallbackMarketPrices = [
         { title: "3-синф буғдой", category: "Буғдой ва пахта", price: "2 850 сўм / кг", source: "Агро кузатув", updated: "2026-12-08" },
         { title: "Пахта толаси", category: "Буғдой ва пахта", price: "Келишилади", source: "Маълумот рўйхати", updated: "2026-12-08" },
@@ -608,7 +701,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         `).join('');
     }
 
-    // 2. Firebase 'market_prices' тугунини кузатиш (янгиланса, саҳифада автоматик чиқади)
     onValue(ref(db, 'market_prices'), (snap) => {
         const val = snap.val();
         if (val && typeof val === 'object' && Object.keys(val).length > 0) {
@@ -617,6 +709,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             renderMarketPrices(fallbackMarketPrices);
         }
     });
+
     async function trackVisitor() {
         if (sessionStorage.getItem("visited")) return;
         sessionStorage.setItem("visited", "true");
@@ -830,7 +923,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         const container = document.getElementById('partnersWrapper');
         if (!container) return;
         container.innerHTML = list.map(p => `
-            <a href="${p.url || '#'}" target="${(p.url || '').startsWith('http') ? '_blank' : '_self'}" class="block bg-white border border-gray-200 hover:border-purple-700 p-2.5 transition">
+            <a href="${p.url || '#'}" target="${(p.url || '').startsWith('http') ? '_blank' : '_self'}" rel="noopener noreferrer" class="block bg-white border border-gray-200 hover:border-purple-700 p-2.5 transition">
                 <div class="text-xs font-extrabold text-gray-900">${p.name}</div>
                 <div class="text-[11px] text-gray-500 mt-0.5">${p.desc || ''}</div>
             </a>
